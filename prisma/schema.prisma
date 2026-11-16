@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  PAID
+  CANCELLED
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  MEETING
+  CLOSED
+}
+
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String
+  summary     String
+  description String   @default("")
+  photos      String[]
+  location    String?
+  hours       String?
+  ticket      String?
+  bestTime    String?
+  tips        String?
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Village {
+  id         String            @id @default(cuid())
+  slug       String            @unique
+  name       String
+  tagline    String
+  potentials Json              @default("[]")
+  published  Boolean           @default(true)
+  inquiries  InvestorInquiry[]
+}
+
+model Package {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  scope     String
+  duration  String
+  priceIdr  Int
+  includes  String[]
+  itinerary String[]
+  photos    String[]
+  published Boolean   @default(true)
+  bookings  Booking[]
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  package   Package       @relation(fields: [packageId], references: [id])
+  packageId String
+  name      String
+  phone     String
+  email     String?
+  pax       Int
+  startDate DateTime
+  notes     String?
+  status    BookingStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+model InvestorInquiry {
+  id          String        @id @default(cuid())
+  village     Village?      @relation(fields: [villageId], references: [id])
+  villageId   String?
+  name        String
+  phone       String
+  email       String?
+  sector      String?
+  budgetIdrM  Int?
+  message     String?
+  status      InquiryStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+}
+
+// Pengaturan website yang bisa diubah dari admin (tema, teks, profil founder)
+model Setting {
+  key       String   @id
+  value     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
