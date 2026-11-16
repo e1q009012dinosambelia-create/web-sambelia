@@ -16,8 +16,9 @@ export default function Login() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }),
     }).catch(() => null);
     setBusy(false);
-    if (res && res.ok) { router.push("/admin"); router.refresh(); }
-    else setErr("Email atau kata sandi salah.");
+    if (res && res.ok) { router.push("/admin"); router.refresh(); return; }
+    const data = res ? await res.json().catch(() => ({})) : {};
+    setErr(data.error || "Tidak bisa terhubung ke server. Coba lagi.");
   }
 
   return (

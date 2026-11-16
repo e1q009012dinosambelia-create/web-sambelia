@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_noStore as noStore } from "next/cache";
 import { db } from "@/lib/db";
 
@@ -115,11 +116,21 @@ export type Banner = ReturnType<typeof banner>;
 
 export const SETTING_KEYS = ["site", "founder", "pages"] as const;
 
+// Satu permintaan halaman memanggil pengaturan dari banyak tempat (layout, menu, footer, banner, background).
+// cache() membuat tiap kunci hanya diambil SEKALI per permintaan, bukan berkali-kali ke database.
+const fetchSetting = cache(async (key: string): Promise<unknown> => {
+  try {
+    const row = await db.setting.findUnique({ where: { key } });
+    return row?.value ?? null;
+  } catch {
+    return null; // tabel belum ada atau database tidak terjangkau
+  }
+});
+
 async function read<T extends Record<string, string>>(key: string, defaults: T): Promise<T> {
   noStore(); // selalu ambil data terbaru, jangan disimpan saat build
   try {
-    const row = await db.setting.findUnique({ where: { key } });
-    const v = row?.value as Record<string, unknown> | null | undefined;
+    const v = (await fetchSetting(key)) as Record<string, unknown> | null | undefined;
     if (v && typeof v === "object" && !Array.isArray(v)) {
       const out: Record<string, string> = { ...defaults };
       for (const k of Object.keys(defaults)) if (typeof v[k] === "string") out[k] = v[k] as string;
