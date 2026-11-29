@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
 
-type Props = { siteName: string; mode: string; lang: Lang; t: Dict["nav"] };
+type Props = { siteName: string; logo?: string; logoSize?: string; showName?: boolean; mode: string; lang: Lang; t: Dict["nav"] };
 
 const Logo = () => (
   <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -14,7 +14,7 @@ const Logo = () => (
   </svg>
 );
 
-export default function Header({ siteName, mode, lang, t }: Props) {
+export default function Header({ siteName, logo = "", logoSize = "40", showName = true, mode, lang, t }: Props) {
   const path = usePathname() || "/";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -87,7 +87,12 @@ export default function Header({ siteName, mode, lang, t }: Props) {
       <div className="wrap">
         <nav aria-label="Menu utama">
           <Link className="logo" href="/" aria-label={siteName}>
-            <Logo /><span>{siteName}</span>
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="logo-img" src={logo} alt={showName ? "" : siteName}
+                style={{ height: `${Math.min(80, Math.max(24, Number(logoSize) || 40))}px` }} />
+            ) : <Logo />}
+            {showName && <span>{siteName}</span>}
           </Link>
 
           <div className="links">

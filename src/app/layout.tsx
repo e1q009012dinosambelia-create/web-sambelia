@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { getSite, themeCss, fontsHref } from "@/lib/settings";
+import { getSite, themeCss, fontsHref, safeUrl } from "@/lib/settings";
 import { stripTags } from "@/lib/rich-shared";
 import { getLang } from "@/lib/lang";
 import { pickSetting } from "@/lib/i18n";
@@ -13,12 +13,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = getLang();
   const tagline = lang === "en" ? "Travel, Village Investment & Tours in East Lombok" : "Wisata, Investasi & Paket Tour Lombok Timur";
   const description = stripTags(pickSetting(s, "footerText", lang));
+  const icon = safeUrl(s.favicon) || safeUrl(s.logoImage);
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: `${s.siteName} – ${tagline}`, template: `%s – ${s.siteName}` },
     description,
     openGraph: { type: "website", siteName: s.siteName, description, locale: lang === "en" ? "en_US" : "id_ID" },
     alternates: { canonical: "/" },
+    ...(icon ? { icons: { icon: icon, apple: icon } } : {}),
   };
 }
 

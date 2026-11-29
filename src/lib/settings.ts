@@ -8,6 +8,10 @@ export { HEADING_FONTS, BODY_FONTS };
 // ===== Nilai bawaan pengaturan website =====
 export const SITE_DEFAULTS = {
   siteName: "Sambelia Journeys",
+  logoImage: "",
+  logoSize: "40",
+  logoShowName: "yes",
+  favicon: "",
   colorPrimary: "#0e4a55",
   colorPrimary2: "#14707e",
   colorAccent: "#d49a1f",

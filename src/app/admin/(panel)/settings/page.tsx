@@ -7,7 +7,21 @@ const opts = (o: Record<string, string>): [string, string][] => Object.keys(o).m
 const PAIRS = "Satu baris per item, format: Judul | keterangan";
 
 const SECTIONS: Section[] = [
-  { title: "Identitas", fields: [{ key: "siteName", label: "Nama website", type: "text", hint: "Tampil di logo, judul tab browser, dan footer." }] },
+  {
+    title: "Identitas & logo",
+    note: "Kosongkan foto logo untuk memakai logo gunung-laut bawaan.",
+    fields: [
+      { key: "siteName", label: "Nama website", type: "text", hint: "Tampil di samping logo, judul tab browser, dan footer." },
+      { key: "logoImage", label: "Logo (upload gambar)", type: "media", accept: "image/*",
+        hint: "Disarankan PNG/SVG dengan latar transparan. Logo persegi atau mendatar sama-sama bisa." },
+      { key: "logoSize", label: "Tinggi logo di header", type: "select",
+        options: [["32", "Kecil"], ["40", "Sedang"], ["52", "Besar"], ["64", "Sangat besar"]] },
+      { key: "logoShowName", label: "Tampilkan nama website di samping logo?", type: "select",
+        options: [["yes", "Ya, logo + nama"], ["no", "Tidak, logo saja (cocok jika nama sudah ada di gambar logo)"]] },
+      { key: "favicon", label: "Ikon tab browser (favicon)", type: "media", accept: "image/*",
+        hint: "Gambar persegi, misalnya 512×512 piksel. Kosongkan untuk memakai logo di atas." },
+    ],
+  },
   {
     title: "Warna",
     note: "Warna ini dipakai pada tampilan terang. Tampilan gelap memakai palet gelap bawaan agar teks tetap mudah dibaca.",

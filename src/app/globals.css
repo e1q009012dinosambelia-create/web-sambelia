@@ -433,3 +433,8 @@ a.card:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
 .hero h1 p,.hero h1 div,.phero h1 p,.phero h1 div{font-size:inherit;line-height:inherit;margin:0;opacity:1;max-width:none}
 /* kotak pencarian lebih tegas di atas hero (dua lapis warna kartu) */
 .search{background:linear-gradient(var(--surf),var(--surf)),linear-gradient(var(--surf),var(--surf));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+
+/* Logo upload dari admin */
+.logo-img{display:block;width:auto;max-width:220px;object-fit:contain;flex:0 0 auto;transition:transform .2s}
+.top.scrolled .logo-img{transform:scale(.85);transform-origin:left center}
+@media(max-width:520px){.logo-img{max-width:150px;max-height:44px}}
