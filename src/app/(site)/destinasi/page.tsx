@@ -1,51 +1,73 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
+import PageBackground from "@/components/PageBackground";
 import { getBanner } from "@/lib/settings";
 import { db } from "@/lib/db";
 import { coverBg } from "@/lib/site";
-import PageBackground from "@/components/PageBackground";
+import { getDict, getLang } from "@/lib/lang";
+import { catLabel, enOf, pickText } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Destinasi" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const en = getLang() === "en";
+  return {
+    title: en ? "Destinations" : "Destinasi",
+    description: en
+      ? "Beaches, islets, savanna and villages to visit in Sambelia, East Lombok."
+      : "Pantai, gili, savana, dan desa wisata di Sambelia, Lombok Timur.",
+    alternates: { canonical: "/destinasi" },
+  };
+}
 
 export default async function Destinasi({ searchParams }: { searchParams: { kategori?: string } }) {
-  const banner = await getBanner("destinasi");
-  const all = await db.destination.findMany({ where: { published: true }, orderBy: { createdAt: "asc" } });
-  const cats = ["Semua", ...Array.from(new Set<string>(all.map((d) => d.category)))];
-  const k = searchParams.kategori && cats.includes(searchParams.kategori) ? searchParams.kategori : "Semua";
-  const list = k === "Semua" ? all : all.filter((d) => d.category === k);
+  const { lang, t } = getDict();
+  const [banner, all] = await Promise.all([
+    getBanner("destinasi", lang),
+    db.destination.findMany({ where: { published: true }, orderBy: { createdAt: "asc" } }),
+  ]);
+  const cats = Array.from(new Set<string>(all.map((d) => d.category)));
+  const k = searchParams.kategori && cats.includes(searchParams.kategori) ? searchParams.kategori : "";
+  const list = k ? all.filter((d) => d.category === k) : all;
 
   return (
     <>
-    <PageBackground page="destinasi" />
-    <PageHero b={banner} />
-    <div className="wrap page-body">
-      <div className="chips">
-        {cats.map((c) => (
-          <Link key={c} scroll={false} className={"chip" + (c === k ? " on" : "")}
-            href={c === "Semua" ? "/destinasi" : `/destinasi?kategori=${encodeURIComponent(c)}`}>
-            {c}
-          </Link>
-        ))}
-      </div>
-      {list.length === 0 ? (
-        <div className="empty">Belum ada destinasi. Tambahkan lewat dashboard admin.</div>
-      ) : (
-        <div className="grid">
-          {list.map((d) => (
-            <Link key={d.id} className="card" href={`/destinasi/${d.slug}`}>
-              <div className="art" style={{ background: coverBg(d.category, d.photos) }}>{d.category}</div>
-              <div className="bd">
-                <h3>{d.name}</h3>
-                <p>{d.summary}</p>
-                <span className="tag">Lihat detail</span>
-              </div>
+      <PageBackground page="destinasi" />
+      <PageHero b={banner} />
+      <div className="wrap page-body">
+        <div className="chips">
+          <Link scroll={false} className={"chip" + (!k ? " on" : "")} href="/destinasi">{t.dest.all}</Link>
+          {cats.map((c) => (
+            <Link key={c} scroll={false} className={"chip" + (c === k ? " on" : "")}
+              href={`/destinasi?kategori=${encodeURIComponent(c)}`}>
+              {catLabel(lang, c)}
             </Link>
           ))}
         </div>
-      )}
-    </div>
+        {list.length === 0 ? (
+          <div className="empty">{t.dest.empty}</div>
+        ) : (
+          <div className="grid">
+            {list.map((d) => {
+              const e = enOf(d.en);
+              const name = pickText(lang, d.name, e.name);
+              return (
+                <Link key={d.id} className="card" href={`/destinasi/${d.slug}`}>
+                  <div className="art" style={{ background: coverBg(d.category, d.photos) }} role="img" aria-label={name}>
+                    <span className="chip-on">{catLabel(lang, d.category)}</span>
+                  </div>
+                  <div className="bd">
+                    <h3>{name}</h3>
+                    <p>{pickText(lang, d.summary, e.summary)}</p>
+                    <span className="tag">{t.dest.seeDetail}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </>
   );
 }

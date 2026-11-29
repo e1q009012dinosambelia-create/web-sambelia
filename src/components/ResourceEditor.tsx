@@ -21,15 +21,20 @@ type Props = { resource: string; items: any[]; fields: Field[]; noun: string; su
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// Kolom berawalan "en." disimpan di objek terjemahan "en" (misalnya en.name, en.summary)
+const getVal = (item: any, key: string) =>
+  key.startsWith("en.") ? (item?.en && typeof item.en === "object" ? item.en[key.slice(3)] : undefined) : item?.[key];
+
 function toForm(item: any, fields: Field[]) {
   const f: Record<string, any> = {};
   for (const x of fields) {
-    const v = item?.[x.key];
+    const v = getVal(item, x.key);
     if (x.type === "lines" || x.type === "media-lines") f[x.key] = Array.isArray(v) ? v.join("\n") : "";
     else if (x.type === "potentials")
       f[x.key] = (Array.isArray(v) ? v : []).filter((p: any) => p && typeof p === "object").map((p: any): PotItem => ({
         _id: newPotId(), judul: String(p.judul ?? ""), deskripsi: String(p.deskripsi ?? ""), sektor: String(p.sektor ?? ""),
         photos: Array.isArray(p.photos) ? p.photos.filter((u: unknown) => typeof u === "string") : [],
+        judulEn: String(p.judulEn ?? ""), deskripsiEn: String(p.deskripsiEn ?? ""), sektorEn: String(p.sektorEn ?? ""),
       }));
     else if (x.type === "bool") f[x.key] = v ?? true;
     else if (x.type === "select") f[x.key] = v ?? x.options?.[0]?.[0] ?? "";
@@ -38,22 +43,29 @@ function toForm(item: any, fields: Field[]) {
   return f;
 }
 
-function fromForm(f: Record<string, any>, fields: Field[]) {
+function fromForm(f: Record<string, any>, fields: Field[], base: any) {
   const out: Record<string, any> = {};
+  const en: Record<string, any> = base?.en && typeof base.en === "object" && !Array.isArray(base.en) ? { ...base.en } : {};
+  let hasEn = false;
   for (const x of fields) {
     const v = f[x.key];
-    if (x.type === "lines" || x.type === "media-lines") out[x.key] = String(v).split("\n").map((s) => s.trim()).filter(Boolean);
+    let val: any;
+    if (x.type === "lines" || x.type === "media-lines") val = String(v ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
     else if (x.type === "potentials")
-      out[x.key] = ((v as PotItem[]) || []).filter((p) => p.judul.trim()).map((p) => ({
+      val = ((v as PotItem[]) || []).filter((p) => p.judul.trim()).map((p) => ({
         judul: p.judul.trim(), deskripsi: p.deskripsi, sektor: p.sektor.trim(), photos: p.photos,
+        judulEn: p.judulEn.trim(), deskripsiEn: p.deskripsiEn, sektorEn: p.sektorEn.trim(),
       }));
-    else if (x.type === "number") out[x.key] = Number(String(v).replace(/\D/g, "")) || 0;
-    else if (x.type === "bool") out[x.key] = Boolean(v);
+    else if (x.type === "number") val = Number(String(v).replace(/\D/g, "")) || 0;
+    else if (x.type === "bool") val = Boolean(v);
     else {
-      const s = String(v).trim();
-      out[x.key] = s === "" && x.nullable ? null : s;
+      const s = String(v ?? "").trim();
+      val = s === "" && x.nullable ? null : s;
     }
+    if (x.key.startsWith("en.")) { en[x.key.slice(3)] = val; hasEn = true; }
+    else out[x.key] = val;
   }
+  if (hasEn) out.en = en;
   if ("slug" in out && !out.slug && typeof out.name === "string") out.slug = slugify(out.name);
   return out;
 }
@@ -75,7 +87,7 @@ export default function ResourceEditor({ resource, items, fields, noun, subtitle
     const res = await fetch(isNew ? `/api/admin/${resource}` : `/api/admin/${resource}/${editing.id}`, {
       method: isNew ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(fromForm(form, fields)),
+      body: JSON.stringify(fromForm(form, fields, editing)),
     }).catch(() => null);
     setBusy(false);
     if (!res || !res.ok) {
@@ -175,7 +187,7 @@ export default function ResourceEditor({ resource, items, fields, noun, subtitle
                           open(it);
                           setForm((p: Record<string, any>) => ({
                             ...p,
-                            [quickAdd.field]: [...(p[quickAdd.field] || []), { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [] }],
+                            [quickAdd.field]: [...(p[quickAdd.field] || []), { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [], judulEn: "", deskripsiEn: "", sektorEn: "" }],
                           }));
                         }}>{quickAdd.label}</button>
                       )}

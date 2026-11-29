@@ -3,7 +3,10 @@ import { useEffect, useRef } from "react";
 import RichEditor from "@/components/RichEditor";
 import MediaUpload from "@/components/MediaUpload";
 
-export type PotItem = { _id: string; judul: string; deskripsi: string; sektor: string; photos: string[] };
+export type PotItem = {
+  _id: string; judul: string; deskripsi: string; sektor: string; photos: string[];
+  judulEn: string; deskripsiEn: string; sektorEn: string;
+};
 // onChange menerima fungsi pengubah, agar selalu bekerja pada data terbaru
 type Props = { value: PotItem[]; onChange: (fn: (prev: PotItem[]) => PotItem[]) => void; folder: string };
 
@@ -27,7 +30,7 @@ export default function PotentialsEditor({ value, onChange, folder }: Props) {
     const id = value[i]._id;
     onChange((prev) => prev.filter((p) => p._id !== id));
   };
-  const add = () => onChange((prev) => [...prev, { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [] }]);
+  const add = () => onChange((prev) => [...prev, { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [], judulEn: "", deskripsiEn: "", sektorEn: "" }]);
 
   // Saat potensi baru ditambahkan, gulir ke kartunya dan fokus ke kolom judul
   // bila editor dibuka lewat tombol "+ Potensi", kartu kosong terakhir langsung disorot
@@ -76,6 +79,23 @@ export default function PotentialsEditor({ value, onChange, folder }: Props) {
             <RichEditor value={p.deskripsi} onChange={(v) => update(p._id, { deskripsi: v })} minHeight={90} />
             <div className="hint">Jelaskan kondisi lahan/lokasi, peluang pasar, kebutuhan modal, dan dukungan desa.</div>
           </div>
+          <details className="en-box">
+            <summary>English (EN) · terjemahan untuk pengunjung berbahasa Inggris</summary>
+            <div className="two" style={{ marginTop: 10 }}>
+              <div>
+                <label htmlFor={`pje-${p._id}`}>EN · Title</label>
+                <input id={`pje-${p._id}`} value={p.judulEn} onChange={(e) => update(p._id, { judulEn: e.target.value })} />
+              </div>
+              <div>
+                <label htmlFor={`pse-${p._id}`}>EN · Sector</label>
+                <input id={`pse-${p._id}`} value={p.sektorEn} placeholder="Tourism, Agriculture, …" onChange={(e) => update(p._id, { sektorEn: e.target.value })} />
+              </div>
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <label>EN · Description</label>
+              <RichEditor value={p.deskripsiEn} onChange={(v) => update(p._id, { deskripsiEn: v })} minHeight={80} />
+            </div>
+          </details>
           <div style={{ marginTop: 12 }}>
             <label>Foto potensi</label>
             <div className="pot-photos">

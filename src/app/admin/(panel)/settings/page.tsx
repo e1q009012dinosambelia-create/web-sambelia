@@ -45,15 +45,50 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    title: "Beranda",
+    title: "Beranda: hero",
+    note: "Kolom berlabel EN untuk pengunjung yang memilih bahasa Inggris. Bila dikosongkan, teks bahasa Indonesia yang tampil.",
     fields: [
-      { key: "heroTitle", label: "Judul besar", type: "rich" },
+      { key: "heroTitle", label: "Judul besar (sebutkan Sambelia / Lombok Timur)", type: "rich" },
+      { key: "heroTitleEn", label: "EN · Judul besar", type: "rich" },
       { key: "heroText", label: "Teks di bawah judul", type: "rich" },
-      { key: "heroButton1", label: "Tulisan tombol pertama (ke Paket Tour)", type: "text" },
-      { key: "heroButton2", label: "Tulisan tombol kedua (ke Investasi Desa)", type: "text" },
+      { key: "heroTextEn", label: "EN · Teks di bawah judul", type: "rich" },
+      { key: "heroButton1", label: "Tombol utama (ke Paket Tour)", type: "text" },
+      { key: "heroButton1En", label: "EN · Tombol utama", type: "text" },
+      { key: "heroButton2", label: "Tombol kedua", type: "text" },
+      { key: "heroButton2En", label: "EN · Tombol kedua", type: "text" },
+      { key: "heroButton2Link", label: "Tombol kedua menuju", type: "select",
+        options: [["/destinasi", "Halaman Destinasi (disarankan untuk wisatawan)"], ["/investasi", "Halaman Investasi Desa"]] },
+      { key: "heroBadges", label: "Poin kepercayaan di bawah tombol", type: "textarea", hint: "Satu poin per baris, maksimal 3–4 poin. Tulis hanya yang benar-benar Anda layani." },
+      { key: "heroBadgesEn", label: "EN · Poin kepercayaan", type: "textarea" },
+    ],
+  },
+  {
+    title: "Beranda: Mengenal Sambelia",
+    fields: [
       { key: "aboutTitle", label: "Judul bagian perkenalan", type: "text" },
-      { key: "aboutText", label: "Isi bagian perkenalan", type: "rich" },
-      { key: "stats", label: "Kotak statistik", type: "pairs", hint: PAIRS + ". Contoh: 11 desa | dengan karakter ekonomi berbeda" },
+      { key: "aboutTitleEn", label: "EN · Judul", type: "text" },
+      { key: "aboutText", label: "Isi (2–3 paragraf pendek)", type: "rich" },
+      { key: "aboutTextEn", label: "EN · Isi", type: "rich" },
+      { key: "stats", label: "Fakta singkat", type: "pairs", hint: PAIRS + ". Contoh: 2,5–3,5 jam | perjalanan darat dari Bandara Lombok" },
+      { key: "statsEn", label: "EN · Fakta singkat", type: "pairs" },
+    ],
+  },
+  {
+    title: "Testimoni tamu",
+    note: "Bagian testimoni di Beranda hanya muncul bila diisi. Gunakan ulasan asli dan minta izin tamu terlebih dahulu.",
+    fields: [
+      { key: "testimonials", label: "Testimoni", type: "pairs", hint: "Satu baris per tamu, format: Nama, asal | Isi ulasan" },
+      { key: "testimonialsEn", label: "EN · Testimoni", type: "pairs" },
+    ],
+  },
+  {
+    title: "Booking: ketentuan & pembayaran",
+    note: "Tampil di halaman Paket Tour, di bawah daftar paket.",
+    fields: [
+      { key: "bookingTerms", label: "Ketentuan booking & pembatalan", type: "rich" },
+      { key: "bookingTermsEn", label: "EN · Ketentuan booking & pembatalan", type: "rich" },
+      { key: "paymentInfo", label: "Cara pembayaran", type: "rich" },
+      { key: "paymentInfoEn", label: "EN · Cara pembayaran", type: "rich" },
     ],
   },
   {
@@ -61,10 +96,34 @@ const SECTIONS: Section[] = [
     fields: [
       { key: "whatsapp", label: "Nomor WhatsApp", type: "text", hint: "Format internasional tanpa + dan spasi, contoh: 6281932167754" },
       { key: "email", label: "Email", type: "text" },
-      { key: "footerText", label: "Teks footer (juga dipakai sebagai deskripsi website di Google)", type: "rich" },
+      { key: "footerText", label: "Teks footer (juga deskripsi website di Google)", type: "rich" },
+      { key: "footerTextEn", label: "EN · Teks footer", type: "rich" },
     ],
   },
-  { title: "Pertanyaan umum (FAQ)", fields: [{ key: "faq", label: "Daftar pertanyaan", type: "pairs", hint: "Satu baris per pertanyaan, format: Pertanyaan? | Jawaban" }] },
+  {
+    title: "Pertanyaan umum (FAQ)",
+    fields: [
+      { key: "faq", label: "Daftar pertanyaan", type: "pairs", hint: "Satu baris per pertanyaan, format: Pertanyaan? | Jawaban" },
+      { key: "faqEn", label: "EN · Daftar pertanyaan", type: "pairs" },
+    ],
+  },
+  {
+    title: "Halaman legal",
+    note: "Isi bawaan adalah contoh umum. Sesuaikan dengan cara kerja bisnis Anda; bila perlu minta pendapat ahli hukum.",
+    fields: [
+      { key: "privacyText", label: "Kebijakan Privasi", type: "rich" },
+      { key: "privacyTextEn", label: "EN · Privacy Policy", type: "rich" },
+      { key: "termsText", label: "Syarat & Ketentuan", type: "rich" },
+      { key: "termsTextEn", label: "EN · Terms & Conditions", type: "rich" },
+    ],
+  },
+  {
+    title: "Analitik",
+    fields: [
+      { key: "gaId", label: "Google Analytics 4: Measurement ID", type: "text",
+        hint: "Format G-XXXXXXXXXX (dari analytics.google.com → Admin → Data streams). Kosongkan untuk menonaktifkan. Event yang tercatat: pencarian paket, booking terkirim, permintaan investor, klik WhatsApp." },
+    ],
+  },
 ];
 
 export default async function Settings() {

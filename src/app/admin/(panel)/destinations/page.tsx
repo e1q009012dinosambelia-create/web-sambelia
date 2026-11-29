@@ -15,6 +15,14 @@ const FIELDS: Field[] = [
   { key: "ticket", label: "Tiket", type: "text", nullable: true },
   { key: "bestTime", label: "Waktu terbaik", type: "text", nullable: true },
   { key: "tips", label: "Tips", type: "text", nullable: true },
+  { key: "en.name", label: "EN · Name", type: "text" },
+  { key: "en.summary", label: "EN · Short summary", type: "text" },
+  { key: "en.description", label: "EN · Full description", type: "rich" },
+  { key: "en.location", label: "EN · Location", type: "text" },
+  { key: "en.hours", label: "EN · Opening hours", type: "text" },
+  { key: "en.ticket", label: "EN · Ticket", type: "text" },
+  { key: "en.bestTime", label: "EN · Best time", type: "text" },
+  { key: "en.tips", label: "EN · Tips", type: "text" },
   { key: "published", label: "Tampilkan di website", type: "bool" },
 ];
 

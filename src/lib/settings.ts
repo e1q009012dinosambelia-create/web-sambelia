@@ -22,25 +22,64 @@ export const SITE_DEFAULTS = {
   heroImage: "",
   heroVideo: "",
   heroShade: "45",
-  heroTitle: "Lombok Timur yang belum ramai, justru paling jujur.",
+  heroTitle: "Jelajahi Sambelia, sisi Lombok Timur yang masih tenang",
+  heroTitleEn: "Discover Sambelia, the quiet side of East Lombok",
   heroText:
-    "Sambelia berada di kaki timur Gunung Rinjani, menghadap Laut Flores. Pantai sepi, gili tak berpenghuni, savana, dan desa dengan peluang usaha nyata.",
+    "Gili tak berpenghuni, pantai kampung nelayan, savana di kaki Rinjani, dan desa yang ramah. Paket tour bersama pemandu lokal, dikonfirmasi langsung lewat WhatsApp.",
+  heroTextEn:
+    "Uninhabited islets, fishing-village beaches, savanna at the foot of Mount Rinjani and welcoming villages. Tours with local guides, confirmed directly on WhatsApp.",
   heroButton1: "Lihat paket tour",
-  heroButton2: "Jelajahi peluang investasi",
+  heroButton1En: "See tour packages",
+  heroButton2: "Jelajahi destinasi",
+  heroButton2En: "Explore destinations",
+  heroButton2Link: "/destinasi",
+  heroBadges: "Pemandu lokal\nPenjemputan tersedia\nKonfirmasi via WhatsApp",
+  heroBadgesEn: "Local guides\nPick-up available\nConfirmation via WhatsApp",
   aboutTitle: "Mengenal Sambelia",
+  aboutTitleEn: "Getting to know Sambelia",
   aboutText:
-    "Kecamatan di pesisir timur laut Pulau Lombok, Kabupaten Lombok Timur, Nusa Tenggara Barat. Jalur darat menghubungkan Sambelia ke Sembalun, Rinjani, dan Selong. Destinasinya masih tenang, sehingga cocok untuk wisatawan yang ingin lebih dekat dengan alam dan warga.",
+    "Sambelia adalah kecamatan di pesisir timur laut Pulau Lombok, Kabupaten Lombok Timur, Nusa Tenggara Barat. Di satu sisi ada laut dan gili-gili kecil, di sisi lain lereng Gunung Rinjani.\n\nDestinasinya masih tenang, cocok untuk wisatawan yang ingin lebih dekat dengan alam dan kehidupan warga. Jalur darat menghubungkan Sambelia ke Sembalun, Rinjani, dan Selong.",
+  aboutTextEn:
+    "Sambelia is a district on the north-east coast of Lombok, in East Lombok Regency, West Nusa Tenggara. On one side lie the sea and small islets, on the other the slopes of Mount Rinjani.\n\nIts destinations are still quiet, ideal for travellers who want to be close to nature and local life. Roads link Sambelia to Sembalun, Rinjani and Selong.",
   stats:
-    "11 desa | dengan karakter ekonomi berbeda\nPesisir + lereng | laut, savana, dan hutan Rinjani\nDekat Sembalun | akses pendakian dan agrowisata\nSepanjang tahun | musim terbaik umumnya Mei–Oktober",
+    "11 desa | dengan karakter ekonomi berbeda\nPesisir + lereng | laut, savana, dan hutan Rinjani\n2,5–3,5 jam | perjalanan darat dari Bandara Lombok\nMei–Oktober | musim terbaik untuk pantai dan pendakian",
+  statsEn:
+    "11 villages | each with its own economy\nCoast + slopes | sea, savanna and Rinjani forest\n2.5–3.5 hours | by road from Lombok Airport\nMay–October | best season for beaches and hiking",
   whatsapp: process.env.WHATSAPP_NUMBER || "6281932167754",
   email: "info@coastallombok.com",
   footerText: "Wisata, investasi, dan pengalaman lokal di Sambelia, Lombok Timur, Nusa Tenggara Barat.",
+  footerTextEn: "Travel, investment and local experiences in Sambelia, East Lombok, West Nusa Tenggara, Indonesia.",
   faq:
     "Bagaimana menuju Sambelia? | Dari Bandara Internasional Lombok, perjalanan darat ke Sambelia umumnya sekitar 2,5–3,5 jam tergantung rute dan lalu lintas. Kami menyediakan penjemputan.\n" +
     "Kapan waktu terbaik berkunjung? | Musim kemarau, kira-kira Mei hingga Oktober, paling nyaman untuk pantai dan pendakian.\n" +
     "Apakah investor asing bisa berinvestasi? | Ketentuan kepemilikan dan perizinan bergantung pada jenis usaha dan regulasi yang berlaku. Konsultasikan dengan dinas penanaman modal dan notaris sebelum menyetor dana.\n" +
     "Apakah harga sudah final? | Harga di website adalah harga awal. Penawaran final dikonfirmasi setelah tanggal dan jumlah peserta jelas.\n" +
     "Bagaimana cara membayar? | Setelah pemesanan dikonfirmasi lewat WhatsApp, kami mengirim rincian pembayaran. Jangan mentransfer dana sebelum menerima konfirmasi resmi dari kami.",
+  faqEn:
+    "How do I get to Sambelia? | From Lombok International Airport the drive to Sambelia usually takes about 2.5–3.5 hours, depending on the route and traffic. We offer pick-up.\n" +
+    "When is the best time to visit? | The dry season, roughly May to October, is the most comfortable for beaches and hiking.\n" +
+    "Can foreign investors invest? | Ownership and licensing rules depend on the type of business and current regulations. Consult the investment office and a notary before transferring any funds.\n" +
+    "Are the prices final? | Website prices are starting prices. The final offer is confirmed once dates and group size are clear.\n" +
+    "How do I pay? | After your booking is confirmed on WhatsApp we send the payment details. Do not transfer money before receiving official confirmation from us.",
+  bookingTerms:
+    "Pemesanan baru berlaku setelah kami konfirmasi lewat WhatsApp atau email.\n\nPembatalan lebih dari 7 hari sebelum keberangkatan: uang muka dikembalikan penuh. Pembatalan 3–7 hari sebelumnya: uang muka dikembalikan 50%. Kurang dari 3 hari: uang muka tidak dapat dikembalikan.\n\nBila perjalanan dibatalkan karena cuaca buruk atau alasan keselamatan, kami tawarkan tanggal pengganti atau pengembalian dana penuh.",
+  bookingTermsEn:
+    "A booking is only valid once we confirm it via WhatsApp or email.\n\nCancellation more than 7 days before departure: full refund of the deposit. 3–7 days before: 50% of the deposit refunded. Less than 3 days: the deposit is non-refundable.\n\nIf a trip is cancelled because of bad weather or safety reasons, we offer a new date or a full refund.",
+  paymentInfo:
+    "Setelah konfirmasi, kami mengirim rincian pembayaran resmi. Uang muka 30% untuk mengamankan tanggal, pelunasan paling lambat pada hari keberangkatan. Pembayaran lewat transfer bank atau QRIS.",
+  paymentInfoEn:
+    "After confirmation we send official payment details. A 30% deposit secures your date; the balance is due on the day of departure at the latest. Payment by bank transfer or QRIS.",
+  testimonials: "",
+  testimonialsEn: "",
+  privacyText:
+    "Kami mengumpulkan data yang Anda isi di formulir (nama, nomor WhatsApp, email, dan catatan) hanya untuk memproses pemesanan atau permintaan informasi investasi Anda.\n\nData disimpan di penyedia database kami dan tidak dijual atau dibagikan kepada pihak lain, kecuali kepada mitra perjalanan yang terlibat langsung dalam pemesanan Anda (misalnya pemandu atau penyedia transportasi).\n\nAnda dapat meminta data Anda dilihat, diperbaiki, atau dihapus dengan menghubungi kami lewat email atau WhatsApp yang tercantum di website ini.",
+  privacyTextEn:
+    "We collect the data you enter in our forms (name, WhatsApp number, email and notes) only to process your booking or investment enquiry.\n\nYour data is stored with our database provider and is not sold or shared with others, except with travel partners directly involved in your booking (such as guides or transport providers).\n\nYou can ask to see, correct or delete your data by contacting us via the email or WhatsApp number shown on this website.",
+  termsText:
+    "Harga di website adalah harga awal per orang dan dapat berubah. Harga final, ketersediaan, dan rincian perjalanan dikonfirmasi sebelum pembayaran.\n\nRencana perjalanan dapat disesuaikan karena cuaca, kondisi laut, atau alasan keselamatan. Peserta wajib mengikuti arahan pemandu selama kegiatan.\n\nInformasi investasi di website ini bersifat awal dan ilustratif, bukan penawaran investasi atau jaminan hasil. Lakukan pemeriksaan dan konsultasi profesional sebelum mengambil keputusan.",
+  termsTextEn:
+    "Website prices are starting prices per person and may change. The final price, availability and trip details are confirmed before payment.\n\nItineraries may be adjusted because of weather, sea conditions or safety. Guests must follow their guide's instructions during activities.\n\nInvestment information on this website is preliminary and illustrative, not an investment offer or a guarantee of returns. Do your own checks and seek professional advice before deciding.",
+  gaId: "",
 };
 export type SiteSettings = typeof SITE_DEFAULTS;
 
@@ -64,6 +103,22 @@ export const FOUNDER_DEFAULTS = {
     "Perhotelan | Operasional dan manajemen hotel\nPemasaran & penjualan | Promosi dan kemitraan wisata\nSumber daya manusia | Pengelolaan tim layanan",
   contactButton: "Hubungi founder",
   waMessage: "Halo Pak Dino, saya ingin bertanya tentang Sambelia Journeys.",
+  roleEn: "Founder, Sambelia Journeys",
+  bioEn: "Tourism professional in Lombok. Currently a manager at Gili Amor Boutique Resort, Gili Trawangan, and manages several hotels and restaurants.",
+  aboutTitleEn: "About Sambelia Journeys",
+  aboutTextEn:
+    "Sambelia Journeys was created to introduce Sambelia to travellers, open investment opportunities in each village, and offer tours connecting Sambelia with the surrounding area.\n\nA full message from the founder is coming soon.",
+  careerTitleEn: "Career",
+  careerEn:
+    "Operational Manager, Gili Amor Boutique Resort | 2015 – 2019, Gili Trawangan. Also Marketing Manager (2017 – 2019).\n" +
+    "HR Manager, Ayom Suite Mataram | December 2022 – present\n" +
+    "Sales Manager, Gili Amor Boutique Resort | March 2023 – present\n" +
+    "Hotel and restaurant management | Manages several hotels and restaurants in tourism",
+  expertiseTitleEn: "Areas of expertise",
+  expertiseEn:
+    "Hospitality | Hotel operations and management\nMarketing & sales | Promotion and travel partnerships\nHuman resources | Service team management",
+  contactButtonEn: "Contact the founder",
+  waMessageEn: "Hello Mr Dino, I have a question about Sambelia Journeys.",
 };
 export type FounderSettings = typeof FOUNDER_DEFAULTS;
 
@@ -75,23 +130,29 @@ export const PAGE_LIST: [string, string][] = [
   ["founder", "Founder"],
   ["info", "Info & FAQ"],
 ];
-const banner = (title: string, intro: string, a: string, b: string) => ({ title, intro, media: "gradient", image: "", video: "", shade: "40", colorA: a, colorB: b });
+const banner = (title: string, intro: string, a: string, b: string, titleEn = "", introEn = "") =>
+  ({ title, intro, titleEn, introEn, media: "gradient", image: "", video: "", shade: "40", colorA: a, colorB: b });
 const PAGE_BANNERS: Record<string, ReturnType<typeof banner>> = {
   destinasi: banner("Destinasi pilihan",
     "Pantai sepi, gili tak berpenghuni, savana di kaki Rinjani, dan kampung nelayan yang ramah. Pilih jenis perjalanan, lalu klik destinasi untuk melihat cerita, foto, dan informasi kunjungannya.",
-    "#0b3d4a", "#3fa7b5"),
+    "#0b3d4a", "#3fa7b5", "Featured destinations",
+    "Quiet beaches, uninhabited islets, savanna at the foot of Rinjani and friendly fishing villages. Pick a type of trip, then open a destination for its story, photos and visitor information."),
   investasi: banner("Investasi desa di Sambelia",
     "Pilih desa untuk melihat potensi unggulannya. Gunakan simulator untuk gambaran awal, lalu ajukan permintaan profil investasi dan pertemuan dengan pemerintah desa.",
-    "#4d3810", "#d49a1f"),
+    "#4d3810", "#d49a1f", "Village investment in Sambelia",
+    "Choose a village to see its main opportunities. Use the simulator for a first estimate, then request an investment profile and a meeting with the village government."),
   paket: banner("Paket tour",
     "Paket Sambelia dan kombinasi dengan kawasan sekitar. Harga per orang, minimal 2 peserta. Harga final dikonfirmasi setelah tanggal dan jumlah peserta jelas.",
-    "#1f3b2a", "#7fae63"),
+    "#1f3b2a", "#7fae63", "Tour packages",
+    "Tours in Sambelia and combined with nearby areas. Prices per person, minimum 2 guests. The final price is confirmed once dates and group size are clear."),
   founder: banner("Di balik Sambelia Journeys",
     "Kenali orang yang membangun Sambelia Journeys dan perjalanannya di dunia pariwisata Lombok.",
-    "#4a2a1e", "#c98b3a"),
+    "#4a2a1e", "#c98b3a", "Behind Sambelia Journeys",
+    "Meet the person who built Sambelia Journeys and his journey in Lombok's tourism industry."),
   info: banner("Pertanyaan umum",
     "Akses menuju Sambelia, musim terbaik berkunjung, perizinan investasi, dan cara pemesanan.",
-    "#0a2f38", "#14707e"),
+    "#0a2f38", "#14707e", "Frequently asked questions",
+    "Getting to Sambelia, the best time to visit, investment permits and how to book."),
 };
 // ===== Background penuh tiap halaman =====
 export const BG_PAGES: [string, string][] = [["beranda", "Beranda"], ...PAGE_LIST];
@@ -156,12 +217,15 @@ export async function getPageBg(page: string): Promise<PageBg> {
   };
 }
 
-export async function getBanner(page: string): Promise<Banner> {
+export async function getBanner(page: string, lang: "id" | "en" = "id"): Promise<Banner> {
   const all = await read("pages", PAGES_DEFAULTS);
   const g = (k: string) => all[page + k] ?? "";
+  // judul kosong -> pakai bawaan; bahasa Inggris kosong -> pakai bahasa Indonesia
+  const or = (k: string) => (stripTags(g(k)) ? g(k) : PAGES_DEFAULTS[page + k] ?? "");
+  const title = lang === "en" && stripTags(g("TitleEn")) ? g("TitleEn") : or("Title");
+  const intro = lang === "en" && stripTags(g("IntroEn")) ? g("IntroEn") : g("Intro");
   return {
-    title: stripTags(g("Title")) ? g("Title") : PAGES_DEFAULTS[page + "Title"] ?? "",
-    intro: g("Intro"), media: g("Media"), image: g("Image"), video: g("Video"),
+    title, intro, titleEn: g("TitleEn"), introEn: g("IntroEn"), media: g("Media"), image: g("Image"), video: g("Video"),
     shade: g("Shade"), colorA: g("ColorA"), colorB: g("ColorB"),
   };
 }

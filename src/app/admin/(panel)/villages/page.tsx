@@ -7,6 +7,7 @@ const FIELDS: Field[] = [
   { key: "name", label: "Nama desa", type: "text", required: true },
   { key: "slug", label: "Slug", type: "text", hint: "Kosongkan agar dibuat otomatis dari nama." },
   { key: "tagline", label: "Karakter desa (satu kalimat)", type: "text", required: true },
+  { key: "en.tagline", label: "EN · Village character (one sentence)", type: "text" },
   { key: "potentials", label: "Potensi investasi", type: "potentials",
     hint: "Potensi tanpa judul tidak disimpan. Urutan di sini sama dengan urutan di website." },
   { key: "published", label: "Tampilkan di website", type: "bool" },

@@ -25,7 +25,9 @@ const bgFields = (k: string): SField[] => [
 
 const bannerFields = (k: string): SField[] => [
   { key: `${k}Title`, label: "Judul", type: "rich" },
+  { key: `${k}TitleEn`, label: "EN · Judul", type: "rich" },
   { key: `${k}Intro`, label: "Teks pembuka", type: "rich" },
+  { key: `${k}IntroEn`, label: "EN · Teks pembuka", type: "rich" },
   { key: `${k}Media`, label: "Latar banner", type: "select",
     options: [["none", "Tanpa latar (menyatu dengan background halaman)"], ["gradient", "Gradasi warna"], ["image", "Foto"], ["video", "Video"]] },
   { key: `${k}Image`, label: "Foto banner", type: "media", accept: "image/*" },

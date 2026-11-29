@@ -42,6 +42,7 @@ model Destination {
   ticket      String?
   bestTime    String?
   tips        String?
+  en          Json     @default("{}") // terjemahan bahasa Inggris
   published   Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -53,6 +54,7 @@ model Village {
   name       String
   tagline    String
   potentials Json              @default("[]")
+  en         Json              @default("{}") // terjemahan bahasa Inggris
   published  Boolean           @default(true)
   inquiries  InvestorInquiry[]
 }
@@ -65,8 +67,11 @@ model Package {
   duration  String
   priceIdr  Int
   includes  String[]
+  excludes  String[]  @default([])
+  groupSize String?
   itinerary String[]
   photos    String[]
+  en        Json      @default("{}") // terjemahan bahasa Inggris
   published Boolean   @default(true)
   bookings  Booking[]
 }
