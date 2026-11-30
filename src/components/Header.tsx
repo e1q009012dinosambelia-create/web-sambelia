@@ -4,21 +4,31 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
 
-type Props = { siteName: string; logo?: string; logoSize?: string; showName?: boolean; mode: string; lang: Lang; t: Dict["nav"] };
+type Props = { exp?: [string, string][]; siteName: string; logo?: string; logoSize?: string; showName?: boolean; mode: string; lang: Lang; t: Dict["nav"] };
 
+// Logo garis: gunung + matahari + ombak
 const Logo = () => (
-  <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="16" fill="currentColor" />
-    <path d="M9 44 23 26l8 9 10-15 14 24z" fill="#e9b84f" />
-    <path d="M9 50q11.5-6 23 0t23 0v5H9z" fill="#7cd0d9" />
+  <svg className="logo-mark" viewBox="0 0 80 56" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 34 24 12l8 9 10-12 18 25" stroke="var(--gold2,#e7b45a)" strokeWidth="3.4" />
+    <path d="M24 12l-3 9 5-3 3 4 3-1" stroke="var(--gold2,#e7b45a)" strokeWidth="2.2" />
+    <path d="M2 41c6-4 12-4 18 0s12 4 18 0 12-4 18 0 12 4 18 0" stroke="currentColor" strokeWidth="3" />
+    <path d="M8 49c5-3 10-3 15 0s10 3 15 0 10-3 15 0 10 3 15 0" stroke="currentColor" strokeWidth="3" />
   </svg>
 );
 
-export default function Header({ siteName, logo = "", logoSize = "40", showName = true, mode, lang, t }: Props) {
+const Chev = () => (
+  <svg className="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+export default function Header({ exp = [], siteName, logo = "", logoSize = "40", showName = true, mode, lang, t }: Props) {
   const path = usePathname() || "/";
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [about, setAbout] = useState(false);
+  const [xp, setXp] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const xpRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const aboutRef = useRef<HTMLDivElement>(null);
 
@@ -44,7 +54,7 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
       if (mode === "auto" && (th === "dark" || th === "light")) document.documentElement.dataset.theme = th;
     } catch {}
   }, [mode]);
-  useEffect(() => { setOpen(false); setAbout(false); }, [path]);
+  useEffect(() => { setOpen(false); setAbout(false); setXp(false); setLangOpen(false); }, [path]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -52,13 +62,18 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
     return () => window.removeEventListener("scroll", on);
   }, []);
   useEffect(() => {
-    if (!about) return;
-    const close = (e: MouseEvent) => { if (!aboutRef.current?.contains(e.target as Node)) setAbout(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAbout(false); };
+    if (!about && !xp && !langOpen) return;
+    const close = (e: MouseEvent) => {
+      const n = e.target as Node;
+      if (!aboutRef.current?.contains(n)) setAbout(false);
+      if (!xpRef.current?.contains(n)) setXp(false);
+      if (!langRef.current?.contains(n)) setLangOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAbout(false); setXp(false); setLangOpen(false); } };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
-  }, [about]);
+  }, [about, xp, langOpen]);
 
   const toggleTheme = () => {
     const r = document.documentElement;
@@ -90,19 +105,35 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="logo-img" src={logo} alt={showName ? "" : siteName}
-                style={{ height: `${Math.min(80, Math.max(24, Number(logoSize) || 40))}px` }} />
+                style={{ height: `${Math.round(Math.min(64, Math.max(24, Number(logoSize) || 40)) * 1.4)}px` }} />
             ) : <Logo />}
-            {showName && <span>{siteName}</span>}
+            {showName && <span className="logo-name">{siteName}</span>}
+            {showName && <span className="logo-tag">{t.tagline}</span>}
           </Link>
 
           <div className="links">
-            {MAIN.map(([href, label]) => (
+            {MAIN.slice(0, 2).map(([href, label]) => (
+              <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
+            ))}
+            {exp.length > 0 && (
+              <div className="dd" ref={xpRef}>
+                <button type="button" className="dd-btn" aria-expanded={xp} aria-haspopup="true" onClick={() => setXp(!xp)}>
+                  {t.experiences} <Chev />
+                </button>
+                {xp && (
+                  <div className="dd-menu" role="menu">
+                    {exp.map(([label, href]) => <Link key={label} href={href} role="menuitem">{label}</Link>)}
+                  </div>
+                )}
+              </div>
+            )}
+            {MAIN.slice(2).map(([href, label]) => (
               <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
             ))}
             <div className="dd" ref={aboutRef}>
               <button type="button" className={"dd-btn" + (aboutActive ? " on" : "")} aria-expanded={about}
                 aria-haspopup="true" onClick={() => setAbout(!about)}>
-                {t.about} <span aria-hidden="true">▾</span>
+                {t.about} <Chev />
               </button>
               {about && (
                 <div className="dd-menu" role="menu">
@@ -115,7 +146,16 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
           </div>
 
           <div className="nav-tools">
-            {LangSwitch}
+            <div className="dd lang-dd" ref={langRef}>
+              <button type="button" className="dd-btn" aria-expanded={langOpen} aria-haspopup="true" aria-label={t.lang}
+                onClick={() => setLangOpen(!langOpen)}>{lang.toUpperCase()} <Chev /></button>
+              {langOpen && (
+                <div className="dd-menu" role="menu">
+                  <button type="button" role="menuitem" aria-current={lang === "id" ? "true" : undefined} onClick={() => setLang("id")}>ID · Bahasa Indonesia</button>
+                  <button type="button" role="menuitem" aria-current={lang === "en" ? "true" : undefined} onClick={() => setLang("en")}>EN · English</button>
+                </div>
+              )}
+            </div>
             {mode === "auto" && (
               <button className="icon theme-btn" onClick={toggleTheme} aria-label={t.theme} title={t.theme}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -123,7 +163,7 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
                 </svg>
               </button>
             )}
-            <Link className="btn cta" href="/paket">{t.book}</Link>
+            <Link className="btn cta" href="/paket">{t.book} <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
             <button className="icon menu-btn" onClick={() => setOpen(!open)} aria-expanded={open}
               aria-controls="mobile-menu" aria-label={open ? t.close : t.menu}>
               {open ? "✕" : "☰"}
@@ -135,8 +175,8 @@ export default function Header({ siteName, logo = "", logoSize = "40", showName 
       {open && (
         <div className="mobile-menu" id="mobile-menu">
           <div className="wrap">
-            {[...MAIN, ...ABOUT].map(([href, label]) => (
-              <Link key={href} href={href} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
+            {[...MAIN.slice(0, 2), ...exp.map(([l, h]) => [h, l] as [string, string]), ...MAIN.slice(2), ...ABOUT].map(([href, label]) => (
+              <Link key={href + label} href={href} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
             ))}
             <div className="mobile-tools">
               {LangSwitch}

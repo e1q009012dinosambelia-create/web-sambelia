@@ -34,7 +34,7 @@ export default async function Destinasi({ searchParams }: { searchParams: { kate
   return (
     <>
       <PageBackground page="destinasi" />
-      <PageHero b={banner} />
+      <PageHero page="destinasi" b={banner} />
       <div className="wrap page-body">
         <div className="chips">
           <Link scroll={false} className={"chip" + (!k ? " on" : "")} href="/destinasi">{t.dest.all}</Link>

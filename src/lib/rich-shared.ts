@@ -2,6 +2,7 @@
 
 // Huruf Google Fonts yang tersedia, beserta bobot yang ada untuk huruf itu
 export const HEADING_FONTS: Record<string, string> = {
+  "Cormorant Garamond": "ital,wght@0,500;0,600;0,700;1,500;1,600",
   "Bricolage Grotesque": "wght@500;700;800",
   "Playfair Display": "wght@500;700;800",
   "Fraunces": "wght@500;700;800",

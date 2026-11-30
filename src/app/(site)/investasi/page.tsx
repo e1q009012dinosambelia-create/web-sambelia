@@ -39,7 +39,7 @@ export default async function Investasi({ searchParams }: { searchParams: { desa
   return (
     <>
       <PageBackground page="investasi" />
-      <PageHero b={banner} />
+      <PageHero page="investasi" b={banner} />
       <div className="wrap page-body">
         {!v ? (
           <div className="empty">{t.invest.empty}</div>

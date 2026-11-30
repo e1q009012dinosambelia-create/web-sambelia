@@ -29,7 +29,7 @@ const bannerFields = (k: string): SField[] => [
   { key: `${k}Intro`, label: "Teks pembuka", type: "rich" },
   { key: `${k}IntroEn`, label: "EN · Teks pembuka", type: "rich" },
   { key: `${k}Media`, label: "Latar banner", type: "select",
-    options: [["none", "Tanpa latar (menyatu dengan background halaman)"], ["gradient", "Gradasi warna"], ["image", "Foto"], ["video", "Video"]] },
+    options: [["none", "Tanpa latar (menyatu dengan background halaman)"], ["gradient", "Foto sinematik bawaan (parallax)"], ["scene", "Ilustrasi pemandangan bergerak"], ["image", "Foto sendiri"], ["video", "Video"]] },
   { key: `${k}Image`, label: "Foto banner", type: "media", accept: "image/*" },
   { key: `${k}Video`, label: "Video banner", type: "media", accept: "video/*" },
   { key: `${k}Shade`, label: "Lapisan gelap di atas foto/video banner", type: "select", options: SHADES },

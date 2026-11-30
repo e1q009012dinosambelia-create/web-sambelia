@@ -19,26 +19,51 @@ export const SITE_DEFAULTS = {
   heroTop: "#0a2f38",
   heroMid: "#14707e",
   heroBottom: "#e9b84f",
-  fontHeading: "Bricolage Grotesque",
+  fontHeading: "Cormorant Garamond",
   fontBody: "Figtree",
   mode: "auto",
   heroMedia: "gradient",
   heroImage: "",
+  heroImage2: "",
+  heroImage3: "",
+  heroImage4: "",
+  heroEyebrow: "Temukan Sambelia",
+  heroEyebrowEn: "Discover Sambelia",
   heroVideo: "",
   heroShade: "45",
-  heroTitle: "Jelajahi Sambelia, sisi Lombok Timur yang masih tenang",
-  heroTitleEn: "Discover Sambelia, the quiet side of East Lombok",
-  heroText:
-    "Gili tak berpenghuni, pantai kampung nelayan, savana di kaki Rinjani, dan desa yang ramah. Paket tour bersama pemandu lokal, dikonfirmasi langsung lewat WhatsApp.",
-  heroTextEn:
-    "Uninhabited islets, fishing-village beaches, savanna at the foot of Mount Rinjani and welcoming villages. Tours with local guides, confirmed directly on WhatsApp.",
-  heroButton1: "Lihat paket tour",
-  heroButton1En: "See tour packages",
-  heroButton2: "Jelajahi destinasi",
-  heroButton2En: "Explore destinations",
+  heroTitle: "Permata Tersembunyi di Lombok Timur",
+  heroTitleEn: "The Hidden Gem of East Lombok",
+  heroText: "Alam yang autentik, budaya yang hidup, dan pengalaman bersama masyarakat di jantung Lombok Timur.",
+  heroTextEn: "Authentic nature, living culture, and real community experiences in the heart of Lombok Timur.",
+  heroButton1: "Jelajahi Pengalaman",
+  heroButton1En: "Explore Experiences",
+  heroButton2: "Tonton Cerita Kami",
+  heroButton2En: "Watch Our Story",
   heroButton2Link: "/destinasi",
-  heroBadges: "Pemandu lokal\nPenjemputan tersedia\nKonfirmasi via WhatsApp",
-  heroBadgesEn: "Local guides\nPick-up available\nConfirmation via WhatsApp",
+  heroBadges: "Alam & Petualangan\nBudaya & Masyarakat\nInvestasi Desa\nPariwisata Berkelanjutan",
+  heroBadgesEn: "Nature & Adventure\nCulture & Community\nVillage Investment\nSustainable Tourism",
+  expEyebrow: "Jelajahi pengalaman kami",
+  expEyebrowEn: "Explore our experiences",
+  expTitle: "Lebih dari Sekadar Perjalanan, Ini Perjalanan Lokal",
+  expTitleEn: "More Than a Trip, It\u2019s a Local Journey",
+  expText: "Dari petualangan gunung hingga perjumpaan budaya, Sambelia Journeys menghubungkan Anda dengan Lombok Timur yang sesungguhnya: warganya, alamnya, dan peluangnya.",
+  expTextEn: "From mountain adventures to cultural encounters, Sambelia Journeys connects you with the real Lombok Timur \u2014 its people, nature, and opportunities.",
+  exp1Title: "Pendakian & Jalur Alam", exp1TitleEn: "Hiking & Nature Trails", exp1Image: "", exp1Link: "/destinasi",
+  exp2Title: "Pengalaman Bahari", exp2TitleEn: "Marine Experience", exp2Image: "", exp2Link: "/destinasi",
+  exp3Title: "Budaya & Kehidupan Lokal", exp3TitleEn: "Culture & Local Life", exp3Image: "", exp3Link: "/paket",
+  exp4Title: "Wisata Desa & Homestay", exp4TitleEn: "Village Tour & Homestay", exp4Image: "", exp4Link: "/investasi",
+  whyEyebrow: "Mengapa Sambelia Journeys?",
+  whyEyebrowEn: "Why Sambelia Journeys?",
+  whyTitle: "Autentik, Kolaboratif, dan Berdampak",
+  whyTitleEn: "Authentic, Collaborative and Impactful",
+  whyPoints: "Dikurasi oleh ahli lokal\nManfaat langsung bagi masyarakat setempat\nPerjalanan berkelanjutan dan bertanggung jawab\nPeluang terbuka untuk investasi desa",
+  whyPointsEn: "Curated by local experts\nDirect benefit for local communities\nSustainable and responsible travel\nOpen opportunities for village investment",
+  whyImage: "",
+  videoUrl: "",
+  videoThumb: "",
+  videoTitle: "Kenali Sambelia dalam 2 Menit",
+  videoTitleEn: "Discover Sambelia in 2 Minutes",
+  videoDuration: "02:14",
   aboutTitle: "Mengenal Sambelia",
   aboutTitleEn: "Getting to know Sambelia",
   aboutText:
@@ -164,12 +189,12 @@ const bg = (a: string, b: string) => ({
   bg: "gradient", bgImage: "", bgVideo: "", bgColorA: a, bgColorB: b, bgShade: "0", bgTone: "light", bgCard: "glass",
 });
 const PAGE_BGS: Record<string, ReturnType<typeof bg>> = {
-  beranda: bg("#dff0ee", "#f5e6c8"),
-  destinasi: bg("#d7eef0", "#f3e7cf"),
-  investasi: bg("#f4e6c4", "#e3efe6"),
-  paket: bg("#dcebd5", "#f3e3c6"),
-  founder: bg("#f1e1d3", "#dbe9ea"),
-  info: bg("#dbe9ec", "#efe3d0"),
+  beranda: bg("#f8f4ec", "#efe6d3"),
+  destinasi: bg("#f6f2e9", "#e8efe9"),
+  investasi: bg("#f8f3e6", "#e9eee4"),
+  paket: bg("#f7f3ea", "#ece6d6"),
+  founder: bg("#f8f4ec", "#ede4d4"),
+  info: bg("#f5f2ea", "#e6eeec"),
 };
 export type PageBg = ReturnType<typeof bg>;
 
@@ -267,7 +292,7 @@ export function fontsHref() {
 }
 
 // Hanya izinkan link http(s) tanpa karakter yang bisa merusak CSS/HTML
-export const safeUrl = (v: string) => (/^https?:\/\/[^\s"'()<>\\]+$/.test(v.trim()) ? v.trim() : "");
+export const safeUrl = (v: string) => (/^https?:\/\/[^\s"'()<>\\]+$/.test(v.trim()) || /^\/img\/[\w./-]+$/.test(v.trim()) ? v.trim() : "");
 
 export const initials = (name: string) => {
   const w = name.trim().split(/\s+/).filter(Boolean);

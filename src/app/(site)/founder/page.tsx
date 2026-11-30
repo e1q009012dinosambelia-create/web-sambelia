@@ -21,7 +21,7 @@ export default async function Founder() {
   return (
     <>
       <PageBackground page="founder" />
-      <PageHero b={banner} />
+      <PageHero page="founder" b={banner} />
       <div className="wrap page-body">
         <div className="fd">
           <div className="av" aria-hidden={photo ? undefined : true}>

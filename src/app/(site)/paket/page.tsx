@@ -93,7 +93,7 @@ export default async function Paket({ searchParams }: { searchParams: SP }) {
     <>
       <PageBackground page="paket" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageHero b={banner} />
+      <PageHero page="paket" b={banner} />
       <div className="wrap page-body" id="hasil">
         <div className="chips">
           {filters.map(([k, label, href]) => (

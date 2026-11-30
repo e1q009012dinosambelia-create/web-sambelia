@@ -7,9 +7,9 @@ export const asLang = (v: unknown): Lang => (v === "en" ? "en" : "id");
 
 const id = {
   nav: {
-    home: "Beranda", destinations: "Destinasi", packages: "Paket Tour", invest: "Investasi Desa",
+    home: "Beranda", destinations: "Destinasi", experiences: "Pengalaman", packages: "Paket Tour", invest: "Investasi", tagline: "Lombok Timur",
     about: "Tentang Kami", founder: "Founder", faq: "Info & FAQ", contact: "Kontak",
-    book: "Pesan Paket", menu: "Menu", close: "Tutup", theme: "Ganti tampilan terang/gelap", lang: "Bahasa",
+    book: "Pesan Perjalanan", menu: "Menu", close: "Tutup", theme: "Ganti tampilan terang/gelap", lang: "Bahasa",
   },
   hero: { location: "Sambelia · Lombok Timur · NTB" },
   search: {
@@ -91,9 +91,9 @@ export type Dict = typeof id;
 
 const en: Dict = {
   nav: {
-    home: "Home", destinations: "Destinations", packages: "Tour Packages", invest: "Village Investment",
-    about: "About Us", founder: "Founder", faq: "Info & FAQ", contact: "Contact",
-    book: "Book a Tour", menu: "Menu", close: "Close", theme: "Switch light/dark mode", lang: "Language",
+    home: "Home", destinations: "Destinations", experiences: "Experiences", packages: "Packages", invest: "Investment", tagline: "Lombok Timur",
+    about: "About", founder: "Founder", faq: "Info & FAQ", contact: "Contact",
+    book: "Book a Journey", menu: "Menu", close: "Close", theme: "Switch light/dark mode", lang: "Language",
   },
   hero: { location: "Sambelia · East Lombok · Indonesia" },
   search: {

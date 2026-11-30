@@ -32,7 +32,7 @@ export default async function Info() {
     <>
       <PageBackground page="info" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PageHero b={banner} />
+      <PageHero page="info" b={banner} />
       <div className="wrap page-body">
         <div className="faq">
           {faq.map((q, i) => (

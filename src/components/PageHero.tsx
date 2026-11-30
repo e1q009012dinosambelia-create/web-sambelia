@@ -1,39 +1,79 @@
 import { renderRich } from "@/lib/rich";
 import { safeColor, safeUrl, type Banner } from "@/lib/settings";
+import { getLang } from "@/lib/lang";
+import Scene from "@/components/Scene";
+import type { SceneKey } from "@/lib/scenes";
 
-// Banner di atas setiap halaman: gradasi warna, foto, atau video, dengan lekuk gelombang di bawahnya
-export default function PageHero({ b, children }: { b: Banner; children?: React.ReactNode }) {
+// Foto bawaan per halaman (dipakai sampai admin mengunggah foto banner sendiri)
+const DEFAULT_PHOTO: Record<string, [string, string]> = {
+  destinasi: ["/img/hero-1.jpg", "96% 62%"],
+  paket: ["/img/why.jpg", "center 38%"],
+  investasi: ["/img/hero-1.jpg", "70% 78%"],
+  founder: ["/img/why.jpg", "18% 42%"],
+  info: ["/img/hero-1.jpg", "0% 45%"],
+};
+const EYEBROW: Record<string, [string, string]> = {
+  destinasi: ["Jelajahi Sambelia", "Explore Sambelia"],
+  paket: ["Perjalanan pilihan", "Curated journeys"],
+  investasi: ["Peluang desa", "Village opportunities"],
+  founder: ["Cerita kami", "Our story"],
+  info: ["Info & kontak", "Info & contact"],
+};
+
+// Banner atas setiap halaman: foto pemandangan sinematik berlapis (parallax), ilustrasi bergerak, atau video.
+export default function PageHero({ b, page, children }: { b: Banner; page?: SceneKey; children?: React.ReactNode }) {
+  const lang = getLang();
   const img = safeUrl(b.image);
   const vid = safeUrl(b.video);
-  const kind = b.media === "none" ? "none" : b.media === "video" && vid ? "video" : b.media === "image" && img ? "image" : "gradient";
+  const kind = b.media === "none" ? "none"
+    : b.media === "scene" ? "scene"
+    : b.media === "video" && vid ? "video"
+    : b.media === "image" && img ? "image"
+    : "photo"; // bawaan: foto sinematik
   const shade = Math.min(90, Math.max(0, Number(b.shade) || 0)) / 100;
-  const a = safeColor(b.colorA, "#0e4a55");
-  const c = safeColor(b.colorB, "#14707e");
 
-  return (
-    <div className={"phero" + (kind === "none" ? " clear" : "")} style={kind === "none" ? undefined : { background: kind === "image" ? `#0a2f38 url("${img}") center/cover no-repeat` : `linear-gradient(135deg, ${a}, ${c})` }}>
-      {kind === "video" && (
-        <div className="hero-video-wrap" dangerouslySetInnerHTML={{
-          __html: `<video class="hero-video" src="${vid}"${img ? ` poster="${img}"` : ""} autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`,
-        }} />
-      )}
-      {(kind === "image" || kind === "video") && <div className="hero-shade" style={{ background: `rgba(0,0,0,${shade})` }} />}
-      {kind === "gradient" && (
-        <svg className="deco" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          <circle cx="470" cy="90" r="46" fill="#fff" opacity=".14" />
-          <path d="M210 300 360 120 430 190 520 70 600 150V300Z" fill="#000" opacity=".12" />
-        </svg>
-      )}
-      <div className="wrap">
-        <div className="in">
-          <h1 dangerouslySetInnerHTML={{ __html: renderRich(b.title) }} />
-          <div className="lead rt" dangerouslySetInnerHTML={{ __html: renderRich(b.intro) }} />
-          {children}
-        </div>
+  const text = (
+    <>
+      {page && EYEBROW[page] && <span className="hx-eyebrow">{EYEBROW[page][lang === "en" ? 1 : 0]}</span>}
+      <h1 dangerouslySetInnerHTML={{ __html: renderRich(b.title) }} />
+      <svg className="hx-swoosh" viewBox="0 0 220 14" aria-hidden="true"><path d="M3 10C60 2 150 1 217 7" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" /></svg>
+      <div className="lead rt" dangerouslySetInnerHTML={{ __html: renderRich(b.intro) }} />
+      {children}
+    </>
+  );
+
+  if (kind === "scene" && page) return <Scene page={page}>{text}</Scene>;
+
+  if (kind === "none") {
+    return (
+      <div className="phero clear">
+        <div className="wrap"><div className="in">{text}</div></div>
       </div>
-      {kind !== "none" && <svg className="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 60V30Q150 0 300 22T600 26 900 14 1200 30V60Z" style={{ fill: "var(--bg)" }} />
-      </svg>}
-    </div>
+    );
+  }
+
+  const [defImg, focus] = DEFAULT_PHOTO[page ?? ""] ?? ["/img/hero-1.jpg", "center"];
+  const bg = kind === "image" ? img : kind === "photo" ? defImg : "";
+  const a = safeColor(b.colorA, "#0c3236");
+  return (
+    <section className="phero cine">
+      <div className="cine-bg" aria-hidden="true" style={{ backgroundColor: a }}>
+        {kind === "video" ? (
+          <div className="hero-video-wrap" dangerouslySetInnerHTML={{
+            __html: `<video class="hero-video" src="${vid}"${img ? ` poster="${img}"` : ""} autoplay muted loop playsinline preload="auto"></video>`,
+          }} />
+        ) : (
+          <div className="cine-img" style={{ backgroundImage: `url("${bg}")`, backgroundPosition: kind === "photo" ? focus : "center" }} />
+        )}
+      </div>
+      <div className="cine-light" aria-hidden="true" />
+      <div className="cine-shade" aria-hidden="true" style={{ ["--shade" as string]: String(kind === "photo" ? 0.45 : shade) }} />
+      <div className="wrap">
+        <div className="in cine-in">{text}</div>
+      </div>
+      <svg className="cine-fg" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120V70C140 40 260 84 420 66S700 18 860 40s300 52 460 30 230-34 280-30V120Z" />
+      </svg>
+    </section>
   );
 }

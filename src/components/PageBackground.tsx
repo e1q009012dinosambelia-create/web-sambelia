@@ -25,9 +25,16 @@ export default async function PageBackground({ page }: { page: string }) {
     : `--ink:#12242a;--mut:#3d5258;--line:rgba(18,36,42,.14);--surf:rgba(255,255,255,${surfAlpha});--bg:rgba(255,255,255,.5)`;
 
   const css =
-    `html{background:${a}}body{background:transparent;${vars}}` +
+    `html{background:${a}}body{background:transparent;${vars}}:root{--pagebg:${a}}` +
     `.phero .wave{display:none}.phero:not(.clear),.hero{border-radius:0 0 36px 36px}` +
     `footer.foot{background:rgba(6,22,27,.78);color:#fff;--on:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}` +
+    // Bila background halaman berupa foto/video: banner yang masih "gradasi" dibuat tembus pandang
+    // dan grafik gunung/hiasan di depannya disembunyikan, agar foto/video background terlihat utuh.
+    (kind === "image" || kind === "video"
+      ? `.hero.grad,.phero.grad{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,.08))!important}` +
+        `.hero.grad .hero-art,.phero.grad .deco,.phero.grad .wave,.scene .sc-art,.sc-after,.cine-fg{display:none}` +
+        `.hero.grad h1,.hero.grad .lead,.phero.grad h1,.phero.grad .lead{text-shadow:0 2px 16px rgba(0,0,0,.45)}`
+      : "") +
     (glass
       ? `.card,.panel,.pkc,.fbox,.info,.faq details,.search,.empty,.chip,.vl a{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}`
       : "");
