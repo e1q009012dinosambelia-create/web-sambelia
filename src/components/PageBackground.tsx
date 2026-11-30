@@ -35,6 +35,10 @@ export default async function PageBackground({ page }: { page: string }) {
         `.hero.grad .hero-art,.phero.grad .deco,.phero.grad .wave,.scene .sc-art,.sc-after,.cine-fg{display:none}` +
         `.hero.grad h1,.hero.grad .lead,.phero.grad h1,.phero.grad .lead{text-shadow:0 2px 16px rgba(0,0,0,.45)}`
       : "") +
+    // Tulisan yang langsung berada di atas foto/video background diberi bayangan halus agar tetap terbaca
+    (kind === "image" || kind === "video"
+      ? `.sec-head h2,.sec-head p,.sec-head .link-more,.about-txt>h2,.about-txt>.rt,.about-txt>.mini-h,.page-body>h2,.page-body>p,.chips{text-shadow:${dark ? "0 1px 3px rgba(0,0,0,.6),0 2px 18px rgba(0,0,0,.55)" : "0 1px 2px rgba(255,255,255,.8),0 0 18px rgba(255,255,255,.75)"}}`
+      : "") +
     (glass
       ? `.card,.panel,.pkc,.fbox,.info,.faq details,.search,.empty,.chip,.vl a{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}`
       : "");

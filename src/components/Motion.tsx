@@ -15,8 +15,55 @@ const REVEAL = [
 // elemen yang fotonya ikut bergerak pelan saat digulir
 const PV = ".card .art, .xp-card, .dh, .why-photo, .contact-box, .investor-band, .fd .av, .pot .has-photo, .terms-box";
 
+// Bidang yang punya warna latar sendiri. Warna tulisannya diatur otomatis:
+// latar terang → tulisan gelap, latar gelap → tulisan terang.
+const TONE = [
+  "section", "footer", ".card", ".pkc", ".fbox", ".panel", ".info", ".terms-box", ".contact-box", ".faq details",
+  ".quote", ".facts > div", ".search", ".empty", ".ao-card", ".ao-bar", ".dd-menu", ".mobile-menu", ".map-box",
+  ".chip", ".vl a", ".est", ".investor-band", ".fd", ".dg > *", ".pk-foot", ".xp", ".why", ".top",
+].join(",");
+
+function luminance(c: string): number | null {
+  const m = c.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+  if (a < 0.45) return null; // terlalu transparan: ikut warna di belakangnya
+  const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+export function applyContrast() {
+  document.querySelectorAll<HTMLElement>(TONE).forEach((el) => {
+    const L = luminance(getComputedStyle(el).backgroundColor);
+    if (L === null) { if (el.dataset.tone) delete el.dataset.tone; return; }
+    const tone = L > 0.35 ? "light" : "dark";
+    if (el.dataset.tone !== tone) el.dataset.tone = tone;
+  });
+}
+
 export default function Motion() {
   const path = usePathname();
+
+  // Kontras otomatis: dijalankan saat halaman dibuka, setelah klik (menu/tab/tema berubah), dan saat ukuran layar berubah
+  useEffect(() => {
+    let t = 0;
+    const later = () => { window.clearTimeout(t); t = window.setTimeout(applyContrast, 60); };
+    applyContrast();
+    const t2 = window.setTimeout(applyContrast, 700); // setelah animasi masuk selesai
+    document.addEventListener("click", later);
+    window.addEventListener("resize", later);
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener?.("change", later);
+    const mo = new MutationObserver(later);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      window.clearTimeout(t); window.clearTimeout(t2);
+      document.removeEventListener("click", later);
+      window.removeEventListener("resize", later);
+      mq.removeEventListener?.("change", later);
+      mo.disconnect();
+    };
+  }, [path]);
 
   // Parallax: banner pemandangan berlapis + gerak halus mengikuti mouse (desktop)
   useEffect(() => {

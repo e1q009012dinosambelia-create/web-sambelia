@@ -942,3 +942,11 @@ footer.foot a:hover{opacity:1;color:var(--gold2)}
   .ao-bar .btn{padding:12px 20px}
   .ao-grid{padding-bottom:80px}
 }
+
+/* ===================== KONTRAS OTOMATIS =====================
+   Motion.tsx memberi tanda data-tone pada setiap bidang berwarna:
+   latar terang → tulisan gelap, latar gelap → tulisan terang. */
+[data-tone="light"]{--ink:#12242a;--mut:#4a5d62;--line:rgba(18,36,42,.14);--sea:#0e4a55;--sea2:#14707e;--gold-t:#93661c;color:var(--ink)}
+[data-tone="dark"]{--ink:#f3f6f5;--mut:#cfdcdc;--line:rgba(255,255,255,.2);--sea:#8fd6de;--sea2:#6cc3cd;--gold-t:#e7b45a;color:var(--ink)}
+/* cadangan tanpa JavaScript: bagian krem selalu bertulisan gelap */
+.xp:not([data-tone]){--ink:#12242a;--mut:#4a5d62;color:var(--ink)}
