@@ -150,6 +150,15 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    title: "Booking: tambahan (makan & aktivitas)",
+    note: "Tampil di halaman setelah tamu menekan Book Now. Satu baris per item, format: kategori | nama | harga | satuan | keterangan | link foto (opsional). Kategori: makan atau aktivitas. Satuan: orang atau grup. Kosongkan semua untuk melewati halaman ini.",
+    fields: [
+      { key: "addons", label: "Daftar tambahan", type: "textarea",
+        hint: "Contoh: makan | Sarapan | 50000 | orang | Nasi goreng & kopi Lombok" },
+      { key: "addonsEn", label: "EN · Nama & keterangan (urutan sama)", type: "textarea", hint: "Format: nama | keterangan" },
+    ],
+  },
+  {
     title: "Booking: ketentuan & pembayaran",
     note: "Tampil di halaman Paket Tour, di bawah daftar paket.",
     fields: [

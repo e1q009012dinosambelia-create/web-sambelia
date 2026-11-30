@@ -3,6 +3,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { db } from "@/lib/db";
 
 import { HEADING_FONTS, BODY_FONTS, ALL_FONTS, stripTags } from "@/lib/rich-shared";
+import { ADDONS_DEFAULT, ADDONS_DEFAULT_EN } from "@/lib/addons";
 export { HEADING_FONTS, BODY_FONTS };
 
 // ===== Nilai bawaan pengaturan website =====
@@ -64,6 +65,8 @@ export const SITE_DEFAULTS = {
   videoTitle: "Kenali Sambelia dalam 2 Menit",
   videoTitleEn: "Discover Sambelia in 2 Minutes",
   videoDuration: "02:14",
+  addons: ADDONS_DEFAULT,
+  addonsEn: ADDONS_DEFAULT_EN,
   aboutTitle: "Mengenal Sambelia",
   aboutTitleEn: "Getting to know Sambelia",
   aboutText:

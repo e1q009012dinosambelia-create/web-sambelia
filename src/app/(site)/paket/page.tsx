@@ -4,6 +4,7 @@ import PageHero from "@/components/PageHero";
 import PageBackground from "@/components/PageBackground";
 import BookingForm from "@/components/BookingForm";
 import { db } from "@/lib/db";
+import { parseAddons } from "@/lib/addons";
 import { getBanner, getSite } from "@/lib/settings";
 import { renderRich } from "@/lib/rich";
 import { matchDuration, matchInterest, rupiah, siteUrl } from "@/lib/site";
@@ -167,6 +168,7 @@ export default async function Paket({ searchParams }: { searchParams: SP }) {
             defaultPax={searchParams.peserta}
             defaultDate={searchParams.tanggal}
             defaultFlexible={searchParams.fleksibel === "1"}
+            hasAddons={parseAddons(site.addons ?? "").length > 0}
           />
         </div>
       </div>

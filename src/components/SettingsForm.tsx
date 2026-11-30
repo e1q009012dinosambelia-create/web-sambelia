@@ -82,7 +82,7 @@ export default function SettingsForm({ settingKey, sections, values, defaults }:
                 ) : x.type === "text" ? (
                   <input id={x.key} value={f[x.key]} onChange={(e) => set(x.key, e.target.value)} />
                 ) : (
-                  <textarea id={x.key} rows={x.type === "pairs" ? 6 : 4} value={f[x.key]} onChange={(e) => set(x.key, e.target.value)} />
+                  <textarea id={x.key} rows={x.type === "pairs" ? 6 : x.key.startsWith("addons") ? 10 : 4} value={f[x.key]} onChange={(e) => set(x.key, e.target.value)} />
                 )}
                 {x.hint && <div className="hint">{x.hint}</div>}
               </div>

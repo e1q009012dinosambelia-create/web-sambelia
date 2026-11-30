@@ -3,14 +3,19 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { fill, type Dict } from "@/lib/i18n";
 import { track, visitSource } from "@/lib/track";
+import { useRouter } from "next/navigation";
+import { loadDraft, saveDraft } from "@/lib/booking-draft";
 
 type Pkg = { slug: string; name: string; price?: number };
 type Props = {
   packages: Pkg[]; wa: string; t: Dict["booking"]; tLegal: Dict["legal"];
   defaultSlug?: string; defaultPax?: string; defaultDate?: string; defaultFlexible?: boolean;
+  /** bila ada tambahan (makan/aktivitas), Book Now membuka halaman tambahan dulu */
+  hasAddons?: boolean;
 };
 
-export default function BookingForm({ packages, wa, t, tLegal, defaultSlug, defaultPax, defaultDate, defaultFlexible }: Props) {
+export default function BookingForm({ packages, wa, t, tLegal, defaultSlug, defaultPax, defaultDate, defaultFlexible, hasAddons }: Props) {
+  const router = useRouter();
   const [f, setF] = useState({
     name: "", phone: "", email: "",
     packageSlug: defaultSlug && packages.some((p) => p.slug === defaultSlug) ? defaultSlug : packages[0]?.slug ?? "",
@@ -24,6 +29,16 @@ export default function BookingForm({ packages, wa, t, tLegal, defaultSlug, defa
   const box = useRef<HTMLFormElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const today = new Date().toISOString().slice(0, 10);
+
+  // Kembali dari halaman tambahan ("Ubah detail"): isi ulang form dari draf
+  useEffect(() => {
+    const d = loadDraft();
+    if (!d || !packages.some((p) => p.slug === d.packageSlug)) return;
+    setF({ name: d.name, phone: d.phone, email: d.email, packageSlug: defaultSlug && packages.some((p) => p.slug === defaultSlug) ? defaultSlug : d.packageSlug,
+      pax: d.pax, startDate: d.startDate, notes: d.notes, website: "" });
+    setFlexible(d.flexible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Setelah klik "Book Now", gulir ke form dan langsung siap diisi
   useEffect(() => {
@@ -43,6 +58,13 @@ export default function BookingForm({ packages, wa, t, tLegal, defaultSlug, defa
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    // Ada penawaran tambahan: simpan isian, lalu buka halaman tambahan (pengiriman dilakukan di sana)
+    if (hasAddons) {
+      saveDraft({ ...f, flexible });
+      track("booking_addons_view", { package: f.packageSlug, pax });
+      router.push("/paket/tambahan");
+      return;
+    }
     setBusy(true); setErr("");
     try {
       const res = await fetch("/api/bookings", {
