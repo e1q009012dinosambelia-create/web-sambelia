@@ -95,7 +95,7 @@ export default async function Home() {
             <svg className="hx-swoosh" viewBox="0 0 220 14" aria-hidden="true"><path d="M3 10C60 2 150 1 217 7" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" /></svg>
             <div className="hx-lead rt" dangerouslySetInnerHTML={{ __html: renderRich(pickSetting(s, "heroText", lang)) }} />
             <div className="hx-cta">
-              <Link className="btn hx-btn" href="/paket">
+              <Link className="btn hx-btn" href="/#pengalaman">
                 {pickSetting(s, "heroButton1", lang)}
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </Link>
@@ -123,7 +123,7 @@ export default async function Home() {
       </section>
 
       {/* ===== Jelajahi pengalaman ===== */}
-      <section className="xp" aria-labelledby="h-xp">
+      <section className="xp" id="pengalaman" aria-labelledby="h-xp">
         <div className="wrap xp-grid">
           <div className="xp-txt">
             <span className="eyebrow-g">{pickSetting(s, "expEyebrow", lang)}</span>

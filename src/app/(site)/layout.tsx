@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SourceTracker from "@/components/SourceTracker";
@@ -17,7 +18,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <a className="skip" href="#konten">{lang === "en" ? "Skip to content" : "Lompat ke konten"}</a>
-      <Header exp={exp} siteName={s.siteName} logo={safeUrl(s.logoImage)} logoSize={s.logoSize} showName={s.logoShowName !== "no"} mode={s.mode} lang={lang} t={t.nav} />
+      <Suspense fallback={null}>
+        <Header exp={exp} siteName={s.siteName} logo={safeUrl(s.logoImage)} logoSize={s.logoSize} showName={s.logoShowName !== "no"} mode={s.mode} lang={lang} t={t.nav} />
+      </Suspense>
       <main id="konten">{children}</main>
       <Footer />
       <SourceTracker />

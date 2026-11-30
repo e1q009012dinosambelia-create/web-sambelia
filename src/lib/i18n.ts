@@ -7,7 +7,7 @@ export const asLang = (v: unknown): Lang => (v === "en" ? "en" : "id");
 
 const id = {
   nav: {
-    home: "Beranda", destinations: "Destinasi", experiences: "Pengalaman", packages: "Paket Tour", invest: "Investasi", tagline: "Lombok Timur",
+    home: "Beranda", destinations: "Destinasi", experiences: "Pengalaman", allExperiences: "Semua pengalaman", packages: "Paket Tour", invest: "Investasi", tagline: "Lombok Timur",
     about: "Tentang Kami", founder: "Founder", faq: "Info & FAQ", contact: "Kontak",
     book: "Pesan Perjalanan", menu: "Menu", close: "Tutup", theme: "Ganti tampilan terang/gelap", lang: "Bahasa",
   },
@@ -91,7 +91,7 @@ export type Dict = typeof id;
 
 const en: Dict = {
   nav: {
-    home: "Home", destinations: "Destinations", experiences: "Experiences", packages: "Packages", invest: "Investment", tagline: "Lombok Timur",
+    home: "Home", destinations: "Destinations", experiences: "Experiences", allExperiences: "All experiences", packages: "Packages", invest: "Investment", tagline: "Lombok Timur",
     about: "About", founder: "Founder", faq: "Info & FAQ", contact: "Contact",
     book: "Book a Journey", menu: "Menu", close: "Close", theme: "Switch light/dark mode", lang: "Language",
   },

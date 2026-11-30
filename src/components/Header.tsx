@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
 
@@ -22,12 +22,25 @@ const Chev = () => (
 
 export default function Header({ exp = [], siteName, logo = "", logoSize = "40", showName = true, mode, lang, t }: Props) {
   const path = usePathname() || "/";
+  const sp = useSearchParams();
+  const qs = sp?.toString() ?? "";
+  const here = path + (qs ? "?" + qs.replace(/\+/g, "%20") : "");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [about, setAbout] = useState(false);
   const [xp, setXp] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const xpRef = useRef<HTMLDivElement>(null);
+  // Menu turun: terbuka saat disorot mouse (desktop) dan saat diketuk (HP/tablet)
+  const hover = (set: (v: boolean) => void) => ({
+    onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") set(true); },
+    onPointerLeave: (e: React.PointerEvent) => { if (e.pointerType === "mouse") set(false); },
+  });
+  const tap = (set: (fn: (v: boolean) => boolean) => void) => (e: React.MouseEvent) => {
+    // klik mouse saat menu sudah terbuka karena disorot: biarkan tetap terbuka
+    if (e.detail > 0 && window.matchMedia("(hover: hover)").matches) set(() => true);
+    else set((v) => !v);
+  };
   const langRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const aboutRef = useRef<HTMLDivElement>(null);
@@ -46,6 +59,7 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
   ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.split("#")[0]));
   const aboutActive = ABOUT.some(([h]) => isActive(h));
+  const xpActive = exp.some(([, h]) => here === h);
 
   useEffect(() => {
     try {
@@ -54,7 +68,7 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
       if (mode === "auto" && (th === "dark" || th === "light")) document.documentElement.dataset.theme = th;
     } catch {}
   }, [mode]);
-  useEffect(() => { setOpen(false); setAbout(false); setXp(false); setLangOpen(false); }, [path]);
+  useEffect(() => { setOpen(false); setAbout(false); setXp(false); setLangOpen(false); }, [path, qs]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -116,13 +130,17 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
               <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
             ))}
             {exp.length > 0 && (
-              <div className="dd" ref={xpRef}>
-                <button type="button" className="dd-btn" aria-expanded={xp} aria-haspopup="true" onClick={() => setXp(!xp)}>
+              <div className="dd" ref={xpRef} {...hover(setXp)}>
+                <button type="button" className={"dd-btn" + (xpActive ? " on" : "")} aria-expanded={xp} aria-haspopup="true" onClick={tap(setXp)}>
                   {t.experiences} <Chev />
                 </button>
                 {xp && (
                   <div className="dd-menu" role="menu">
-                    {exp.map(([label, href]) => <Link key={label} href={href} role="menuitem">{label}</Link>)}
+                    <Link href="/#pengalaman" role="menuitem" className="dd-all" onClick={() => setXp(false)}>{t.allExperiences}</Link>
+                    {exp.map(([label, href]) => (
+                      <Link key={label} href={href} role="menuitem" onClick={() => setXp(false)}
+                        aria-current={here === href ? "page" : undefined}>{label}</Link>
+                    ))}
                   </div>
                 )}
               </div>
@@ -130,15 +148,15 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
             {MAIN.slice(2).map(([href, label]) => (
               <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
             ))}
-            <div className="dd" ref={aboutRef}>
+            <div className="dd" ref={aboutRef} {...hover(setAbout)}>
               <button type="button" className={"dd-btn" + (aboutActive ? " on" : "")} aria-expanded={about}
-                aria-haspopup="true" onClick={() => setAbout(!about)}>
+                aria-haspopup="true" onClick={tap(setAbout)}>
                 {t.about} <Chev />
               </button>
               {about && (
                 <div className="dd-menu" role="menu">
                   {ABOUT.map(([href, label]) => (
-                    <Link key={href} href={href} role="menuitem" aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
+                    <Link key={href} href={href} role="menuitem" onClick={() => setAbout(false)} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
                   ))}
                 </div>
               )}
@@ -151,8 +169,8 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
                 onClick={() => setLangOpen(!langOpen)}>{lang.toUpperCase()} <Chev /></button>
               {langOpen && (
                 <div className="dd-menu" role="menu">
-                  <button type="button" role="menuitem" aria-current={lang === "id" ? "true" : undefined} onClick={() => setLang("id")}>ID · Bahasa Indonesia</button>
-                  <button type="button" role="menuitem" aria-current={lang === "en" ? "true" : undefined} onClick={() => setLang("en")}>EN · English</button>
+                  <button type="button" role="menuitem" aria-current={lang === "id" ? "true" : undefined} onClick={() => { setLangOpen(false); setLang("id"); }}>ID · Bahasa Indonesia</button>
+                  <button type="button" role="menuitem" aria-current={lang === "en" ? "true" : undefined} onClick={() => { setLangOpen(false); setLang("en"); }}>EN · English</button>
                 </div>
               )}
             </div>
@@ -176,7 +194,7 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
         <div className="mobile-menu" id="mobile-menu">
           <div className="wrap">
             {[...MAIN.slice(0, 2), ...exp.map(([l, h]) => [h, l] as [string, string]), ...MAIN.slice(2), ...ABOUT].map(([href, label]) => (
-              <Link key={href + label} href={href} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
+              <Link key={href + label} href={href} onClick={() => setOpen(false)} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
             ))}
             <div className="mobile-tools">
               {LangSwitch}

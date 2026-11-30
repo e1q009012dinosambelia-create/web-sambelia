@@ -862,3 +862,14 @@ footer.foot a:hover{opacity:1;color:var(--gold2)}
   .cine-bg,.cine-light,.cine-fg,.card .art::before,.xp-card::after,.why-photo,.dh::before,.contact-box::before,.investor-band::before,.fd .av{transform:none!important}
   .card.rv .art,.xp-card.rv{clip-path:none!important}
 }
+
+/* Menu turun: jembatan tak terlihat agar menu tidak tertutup saat mouse turun dari tombol */
+.dd-menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.links .dd-menu{left:0;right:auto;min-width:240px;padding:8px}
+.dd-menu a{padding:11px 14px;font:500 15px var(--fb)}
+.dd-menu .dd-all{font-weight:600;color:var(--gold-t);border-bottom:1px solid var(--line);border-radius:var(--r-sm) var(--r-sm) 0 0;margin-bottom:4px}
+.dd-btn .chev{transition:transform .25s}
+.dd-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.links .dd-btn.on::after{content:"";position:absolute;left:12px;right:30px;bottom:-2px;height:2px;background:var(--gold2);border-radius:2px}
+.links .dd-btn.on{box-shadow:none}
+.xp{scroll-margin-top:80px}
