@@ -73,42 +73,35 @@ function every(ctx: BaseAudioContext, minS: number, maxS: number, fn: (t: number
   return () => { alive = false; clearTimeout(timer); };
 }
 
-// ---------- OMBAK: ombak tenang yang mengalun pelan di bibir pantai (bukan ombak besar) ----------
+// ---------- OMBAK: desiran air yang lembut menyapu pasir (tanpa debur & tanpa gemuruh) ----------
 function waves(ctx: BaseAudioContext, out: AudioNode, until?: number): Stopper {
   const buf = noiseBuffer(ctx, 6);
   const stops: Stopper[] = [];
-  // dengung laut jauh yang sangat lembut
+  // desir halus yang selalu ada, seperti air tipis di bibir pantai
   const bed = loopNoise(ctx, buf);
-  const bedF = ctx.createBiquadFilter(); bedF.type = "lowpass"; bedF.frequency.value = 260;
-  const bedG = ctx.createGain(); bedG.gain.value = 0.09;
-  bed.connect(bedF).connect(bedG).connect(out); bed.start();
+  const bh = ctx.createBiquadFilter(); bh.type = "highpass"; bh.frequency.value = 500;
+  const bl = ctx.createBiquadFilter(); bl.type = "lowpass"; bl.frequency.value = 2600;
+  const bg = ctx.createGain(); bg.gain.value = 0.11;
+  bed.connect(bh).connect(bl).connect(bg).connect(out); bed.start();
   stops.push(() => bed.stop());
-  [0, 1].forEach((layer) => {
-    // badan ombak: naik perlahan, lalu surut panjang
+  [0, 1, 2].forEach((layer) => {
+    // tiap lapisan = satu sapuan air "sshhh…" yang naik dan turun perlahan
     const src = loopNoise(ctx, buf);
-    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 240; f.Q.value = 0.2;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 450;
+    const bp = ctx.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 1200; bp.Q.value = 0.3;
     const g = ctx.createGain(); g.gain.value = 0.0001;
-    // buih halus saat air menyapu pasir
-    const foam = loopNoise(ctx, buf);
-    const ff = ctx.createBiquadFilter(); ff.type = "bandpass"; ff.frequency.value = 2400; ff.Q.value = 0.6;
-    const fg = ctx.createGain(); fg.gain.value = 0.0001;
-    const pan = ctx.createStereoPanner(); pan.pan.value = layer ? 0.3 : -0.3;
-    src.connect(f).connect(g).connect(pan);
-    foam.connect(ff).connect(fg).connect(pan);
-    pan.connect(out); src.start(); foam.start();
-    stops.push(() => { src.stop(); foam.stop(); });
-    stops.push(every(ctx, 9, 13, (t) => {
-      const t0 = t + layer * 5 + Math.random() * 1.5;
-      const peak = 0.3 + Math.random() * 0.14;
+    const pan = ctx.createStereoPanner(); pan.pan.value = [-0.45, 0.45, 0][layer];
+    src.connect(hp).connect(bp).connect(g).connect(pan).connect(out); src.start();
+    stops.push(() => src.stop());
+    stops.push(every(ctx, 8, 12, (t) => {
+      const t0 = t + layer * 3.3 + Math.random() * 1.5;
+      const peak = 0.3 + Math.random() * 0.12;
       g.gain.cancelScheduledValues(t0);
-      g.gain.setTargetAtTime(peak, t0, 1.8);            // air datang perlahan
-      g.gain.setTargetAtTime(0.02, t0 + 4.2, 2.6);      // surut panjang & tenang
-      f.frequency.cancelScheduledValues(t0);
-      f.frequency.setTargetAtTime(620 + Math.random() * 200, t0, 1.8);
-      f.frequency.setTargetAtTime(240, t0 + 4, 2.4);
-      fg.gain.cancelScheduledValues(t0);
-      fg.gain.setTargetAtTime(0.025, t0 + 3.2, 0.8);     // desis buih tipis di akhir sapuan
-      fg.gain.setTargetAtTime(0.0001, t0 + 4.6, 1.4);
+      g.gain.setTargetAtTime(peak, t0, 1.6);           // desir datang pelan
+      g.gain.setTargetAtTime(0.008, t0 + 3.8, 2.2);    // lalu menghilang lembut
+      bp.frequency.cancelScheduledValues(t0);
+      bp.frequency.setTargetAtTime(2400 + Math.random() * 600, t0, 1.6);
+      bp.frequency.setTargetAtTime(1100, t0 + 3.6, 2.4);
     }, until));
   });
   return () => stops.forEach((s) => s());
@@ -288,6 +281,18 @@ export class NatureAudio {
   constructor(private urls: Partial<Record<SoundKey, string>> = {}) {}
 
   get playing() { return this.current !== null; }
+
+  /** true bila suara benar-benar berbunyi (browser sudah mengizinkan) */
+  get audible() {
+    if (this.el) return !this.el.paused;
+    return !!this.ctx && this.ctx.state === "running" && this.current !== null;
+  }
+
+  /** dipanggil saat pengunjung pertama kali mengetuk/klik: aktifkan suara yang tertahan */
+  async resume() {
+    if (this.ctx && this.ctx.state === "suspended") await this.ctx.resume().catch(() => undefined);
+    if (this.el && this.el.paused) await this.el.play().catch(() => undefined);
+  }
 
   setVolume(v: number) {
     this.vol = Math.max(0, Math.min(1, v));

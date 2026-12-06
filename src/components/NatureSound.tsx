@@ -5,24 +5,27 @@ import { NatureAudio, SOUND_KEYS, type SoundKey } from "@/lib/nature-audio";
 type Props = {
   lang: "id" | "en";
   defaultKey: SoundKey;
-  autoOnTap: boolean;
+  /** "auto": coba langsung berbunyi saat web dibuka; "tap": mulai saat ketukan pertama; "manual": hanya lewat tombol */
+  mode: "auto" | "tap" | "manual";
   urls: Partial<Record<SoundKey, string>>;
 };
 
 const TXT = {
   id: {
     title: "Suara alam Sambelia", sub: "Pilih suasana untuk menemani Anda menjelajah.",
-    birds: "Kicau burung", waves: "Debur ombak", rain: "Rintik hujan", flute: "Seruling bambu",
+    birds: "Kicau burung", waves: "Desir ombak", rain: "Rintik hujan", flute: "Seruling bambu",
     play: "Putar", pause: "Jeda", vol: "Volume", open: "Suara alam", close: "Tutup",
     invite: "Jelajahi Sambelia dengan suara alam?", yes: "Putar", no: "Nanti saja",
     started: "Suara alam diputar · ketuk ikon musik untuk mengganti atau mematikan",
+    tapHint: "Ketuk di mana saja untuk mendengar suara alam",
   },
   en: {
     title: "Sounds of Sambelia", sub: "Choose a mood to accompany your journey.",
-    birds: "Birdsong", waves: "Ocean waves", rain: "Gentle rain", flute: "Bamboo flute",
+    birds: "Birdsong", waves: "Gentle waves", rain: "Gentle rain", flute: "Bamboo flute",
     play: "Play", pause: "Pause", vol: "Volume", open: "Nature sounds", close: "Close",
     invite: "Explore Sambelia with sounds of nature?", yes: "Play", no: "Not now",
     started: "Nature sounds playing · tap the music icon to change or turn off",
+    tapHint: "Tap anywhere to hear the sounds of nature",
   },
 };
 
@@ -39,7 +42,7 @@ const loadPref = (): Partial<Pref> => { try { return JSON.parse(localStorage.get
 const savePref = (p: Partial<Pref>) => { try { localStorage.setItem(KEY, JSON.stringify({ ...loadPref(), ...p })); } catch {} };
 
 // Tombol & panel suara alam (burung, ombak, hujan, seruling) yang melayang di pojok kiri bawah
-export default function NatureSound({ lang, defaultKey, autoOnTap, urls }: Props) {
+export default function NatureSound({ lang, defaultKey, mode, urls }: Props) {
   const t = TXT[lang];
   const eng = useRef<NatureAudio | null>(null);
   const [cur, setCur] = useState<SoundKey>(defaultKey);
@@ -47,7 +50,7 @@ export default function NatureSound({ lang, defaultKey, autoOnTap, urls }: Props
   const [vol, setVol] = useState(0.5);
   const [panel, setPanel] = useState(false);
   const [invite, setInvite] = useState(false);
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState<"" | "started" | "hint">("");
   const wasOn = useRef(false);
   const volRef = useRef(0.5);
   const box = useRef<HTMLDivElement>(null);
@@ -74,25 +77,45 @@ export default function NatureSound({ lang, defaultKey, autoOnTap, urls }: Props
     if (p.key && SOUND_KEYS.includes(p.key)) setCur(p.key);
     if (typeof p.vol === "number") { setVol(p.vol); volRef.current = p.vol; }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const k = p.key && SOUND_KEYS.includes(p.key) ? p.key : defaultKey;
+    const wants = mode !== "manual" && !reduce && p.on !== false;
     let tm: ReturnType<typeof setTimeout> | undefined;
-    if (!p.asked) tm = setTimeout(() => setInvite(true), 1600);
+    let t2: ReturnType<typeof setTimeout> | undefined;
+    const flash = (what: "started" | "hint", ms: number) => { setToast(what); clearTimeout(t2); t2 = setTimeout(() => setToast(""), ms); };
 
-    // Browser hanya mengizinkan suara setelah pengunjung berinteraksi: mulai pada ketukan/klik pertama
-    const wantsAuto = autoOnTap && !reduce && p.on !== false;
+    if (wants && mode === "auto") {
+      // Coba langsung berbunyi saat web dibuka. Bila browser menahan suara, suara mulai pada ketukan pertama.
+      start(k);
+      tm = setTimeout(() => {
+        if (eng.current?.audible) flash("started", 4500);
+        else flash("hint", 8000);
+      }, 900);
+    } else if (!p.asked && mode !== "manual") {
+      tm = setTimeout(() => setInvite(true), 1600);
+    }
+
     const first = (e: Event) => {
       if (box.current?.contains(e.target as Node)) return; // klik di panel suara diurus sendiri
       if ((e.target as HTMLElement)?.closest?.("video, iframe, .vmodal")) return;
       remove();
-      if (!wantsAuto || eng.current?.playing) return;
-      const k = p.key && SOUND_KEYS.includes(p.key) ? p.key : defaultKey;
+      if (!wants) return;
+      if (eng.current?.playing) {
+        // suara sudah disiapkan tapi ditahan browser: aktifkan sekarang
+        eng.current.resume().then(() => { if (eng.current?.audible) flash("started", 4000); });
+        return;
+      }
       start(k);
-      setToast(true);
-      setTimeout(() => setToast(false), 4500);
+      flash("started", 4500);
     };
-    const remove = () => { window.removeEventListener("pointerdown", first); window.removeEventListener("keydown", first); };
+    const remove = () => {
+      window.removeEventListener("pointerdown", first);
+      window.removeEventListener("keydown", first);
+      window.removeEventListener("touchstart", first);
+    };
     window.addEventListener("pointerdown", first);
     window.addEventListener("keydown", first);
-    return () => { if (tm) clearTimeout(tm); remove(); };
+    window.addEventListener("touchstart", first, { passive: true });
+    return () => { if (tm) clearTimeout(tm); if (t2) clearTimeout(t2); remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,7 +156,7 @@ export default function NatureSound({ lang, defaultKey, autoOnTap, urls }: Props
           <button type="button" className="ns-no" onClick={() => { setInvite(false); savePref({ asked: true, on: false }); }}>{t.no}</button>
         </div>
       )}
-      {toast && <div className="ns-toast" role="status">{t.started}</div>}
+      {toast && <div className="ns-toast" role="status">{toast === "hint" ? t.tapHint : t.started}</div>}
 
       {panel && (
         <div className="ns-panel" role="dialog" aria-label={t.title}>

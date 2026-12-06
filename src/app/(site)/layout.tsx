@@ -23,8 +23,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Motion />
       {s.soundOn !== "no" && (
         <NatureSound lang={lang}
-          defaultKey={(["birds", "waves", "rain", "flute"].includes(s.soundDefault) ? s.soundDefault : "waves") as "waves"}
-          autoOnTap={s.soundAuto !== "manual"}
+          defaultKey={(["birds", "waves", "rain", "flute"].includes(s.soundDefault) ? s.soundDefault : "birds") as "birds"}
+          mode={s.soundAuto === "manual" ? "manual" : s.soundAuto === "tap" ? "tap" : "auto"}
           urls={{ birds: safeUrl(s.soundBirds), waves: safeUrl(s.soundWaves), rain: safeUrl(s.soundRain), flute: safeUrl(s.soundFlute) }} />
       )}
     </>
