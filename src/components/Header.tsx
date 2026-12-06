@@ -16,6 +16,26 @@ const Logo = () => (
   </svg>
 );
 
+// Foto alam kecil untuk setiap menu (lingkaran di menu atas, kartu di menu HP & "Tentang Kami")
+const PIC: Record<string, [string, string]> = {
+  "/": ["/img/hero-1.jpg", "62% 40%"],
+  "/destinasi": ["/img/exp-2.jpg", "center"],
+  "/paket": ["/img/exp-1.jpg", "center"],
+  "/investasi": ["/img/exp-4.jpg", "center"],
+  "/founder": ["/img/why.jpg", "22% 40%"],
+  "/info": ["/img/video.jpg", "70% 50%"],
+  "/info#kontak": ["/img/hero-1.jpg", "96% 60%"],
+  about: ["/img/exp-3.jpg", "center"],
+};
+const Pic = ({ k, cls = "nv-pic" }: { k: string; cls?: string }) => (
+  <span className={cls} aria-hidden="true" style={{ backgroundImage: `url("${PIC[k]?.[0] ?? PIC["/"][0]}")`, backgroundPosition: PIC[k]?.[1] ?? "center" }} />
+);
+const SUB: Record<string, [string, string]> = {
+  "/founder": ["Cerita di balik Sambelia", "The story behind Sambelia"],
+  "/info": ["Pertanyaan yang sering diajukan", "Frequently asked questions"],
+  "/info#kontak": ["WhatsApp, email & lokasi", "WhatsApp, email & location"],
+};
+
 const Chev = () => (
   <svg className="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
@@ -127,7 +147,7 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
 
           <div className="links">
             {MAIN.slice(0, 2).map(([href, label]) => (
-              <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
+              <Link key={href} href={href} className="nv" aria-current={isActive(href) ? "page" : undefined}><Pic k={href} /><span>{label}</span></Link>
             ))}
             {exp.length > 0 && (
               <div className="dd" ref={xpRef} {...hover(setXp)}>
@@ -146,17 +166,21 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
               </div>
             )}
             {MAIN.slice(2).map(([href, label]) => (
-              <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>
+              <Link key={href} href={href} className="nv" aria-current={isActive(href) ? "page" : undefined}><Pic k={href} /><span>{label}</span></Link>
             ))}
             <div className="dd" ref={aboutRef} {...hover(setAbout)}>
-              <button type="button" className={"dd-btn" + (aboutActive ? " on" : "")} aria-expanded={about}
+              <button type="button" className={"dd-btn nv" + (aboutActive ? " on" : "")} aria-expanded={about}
                 aria-haspopup="true" onClick={tap(setAbout)}>
-                {t.about} <Chev />
+                <Pic k="about" /><span>{t.about}</span> <Chev />
               </button>
               {about && (
-                <div className="dd-menu" role="menu">
+                <div className="dd-cards" role="menu">
                   {ABOUT.map(([href, label]) => (
-                    <Link key={href} href={href} role="menuitem" onClick={() => setAbout(false)} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
+                    <Link key={href} href={href} role="menuitem" className="nc" onClick={() => setAbout(false)}
+                      aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>
+                      <Pic k={href} cls="nc-pic" />
+                      <span className="nc-t"><b>{label}</b><small>{SUB[href]?.[lang === "en" ? 1 : 0]}</small></span>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -193,9 +217,15 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
       {open && (
         <div className="mobile-menu" id="mobile-menu">
           <div className="wrap">
-            {[...MAIN.slice(0, 2), ...exp.map(([l, h]) => [h, l] as [string, string]), ...MAIN.slice(2), ...ABOUT].map(([href, label]) => (
-              <Link key={href + label} href={href} onClick={() => setOpen(false)} aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>{label}</Link>
-            ))}
+            <div className="mm-grid">
+              {[...MAIN, ...ABOUT].map(([href, label], i) => (
+                <Link key={href + label} href={href} className="mm-card" onClick={() => setOpen(false)} style={{ animationDelay: `${i * 40}ms` }}
+                  aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>
+                  <Pic k={href} cls="mm-pic" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
             <div className="mobile-tools">
               {LangSwitch}
               {mode === "auto" && (

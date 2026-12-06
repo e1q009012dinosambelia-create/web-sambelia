@@ -1176,3 +1176,45 @@ footer.foot a:hover{opacity:1;color:var(--gold2)}
 /* Tombol filter (chip): tulisan selalu terbaca, tidak bergantung pada pemeriksaan kontras */
 .chip:not(.on){color:var(--ink)}
 .chip.on,.chip.on:hover{color:#fff}
+
+/* ===================== MENU ATAS: kapsul dengan lingkaran foto alam ===================== */
+.top .wrap{max-width:1320px}
+.top nav{gap:14px}
+.links{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(12,50,54,.05);border:1px solid rgba(12,50,54,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.links > a.nv,.links .dd-btn.nv{display:inline-flex;align-items:center;gap:9px;padding:4px 15px 4px 4px;border-radius:999px;white-space:nowrap;font:500 14.5px var(--fb),sans-serif;color:inherit;text-decoration:none;transition:background .25s,color .25s,box-shadow .25s}
+.links > a.nv::after,.links .dd-btn.nv::after{display:none!important}
+.nv-pic{width:30px;height:30px;border-radius:50%;background-size:cover;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.links > a.nv:hover,.links .dd-btn.nv:hover{background:rgba(12,50,54,.07)}
+.links > a.nv:hover .nv-pic,.links .dd-btn.nv:hover .nv-pic{transform:scale(1.12) rotate(-6deg)}
+.links > a.nv[aria-current="page"],.links .dd-btn.nv.on,.links .dd-btn.nv[aria-expanded="true"]{background:linear-gradient(135deg,#2f6b4f,#1d4a39);color:#fff;box-shadow:0 8px 18px -10px rgba(20,60,45,.8)}
+.links > a.nv[aria-current="page"] .nv-pic,.links .dd-btn.nv.on .nv-pic,.links .dd-btn.nv[aria-expanded="true"] .nv-pic{box-shadow:0 0 0 2px var(--gold2),0 3px 8px rgba(0,0,0,.25)}
+/* di atas foto/pemandangan: kapsul kaca gelap */
+body:has(.hx,.scene,.cine) .links{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+body:has(.hx,.scene,.cine) .links > a.nv:hover,body:has(.hx,.scene,.cine) .links .dd-btn.nv:hover{background:rgba(255,255,255,.12)}
+@media(max-width:1360px){.logo-tag{display:none}}
+@media(max-width:1180px){.links > a.nv,.links .dd-btn.nv{padding-right:11px;font-size:13.5px;gap:7px}.nv-pic{width:26px;height:26px}}
+@media(max-width:1080px){.nv-pic{display:none}.links > a.nv,.links .dd-btn.nv{padding:8px 12px}}
+
+/* "Tentang Kami": kartu alam hijau */
+.dd-cards{position:absolute;right:0;top:calc(100% + 12px);z-index:40;width:480px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border-radius:24px;
+  background:linear-gradient(160deg,rgba(29,74,57,.96),rgba(12,50,54,.96));border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:ns-in .3s cubic-bezier(.2,.7,.2,1)}
+.dd-cards::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.nc{position:relative;display:flex;align-items:flex-end;aspect-ratio:3/4;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate}
+.nc-pic{position:absolute;inset:0;z-index:-2;background-size:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.nc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,rgba(16,52,40,.92))}
+.nc:hover .nc-pic{transform:scale(1.08)}
+.nc[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--gold2)}
+.nc-t{display:grid;gap:3px;padding:12px}
+.nc-t b{font:600 19px/1.05 var(--fh),serif}
+.nc-t small{font-size:11.5px;line-height:1.3;opacity:.85}
+
+/* Menu HP: kartu foto alam */
+.mm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mobile-menu .mm-card{position:relative;border:0;display:flex;align-items:flex-end;aspect-ratio:16/11;border-radius:18px;overflow:hidden;color:#fff!important;text-decoration:none;isolation:isolate;padding:12px 14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards}
+.mm-pic{position:absolute;inset:0;z-index:-2;background-size:cover}
+.mobile-menu .mm-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(16,52,40,.9))}
+.mobile-menu .mm-card span:last-child{font:600 20px/1.05 var(--fh),serif}
+.mobile-menu .mm-card[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--gold2)}
+.mobile-menu .wrap > a:not(.btn){display:none}
+.links a.nc,.links a.nc:hover{color:#fff;padding:0}
+@media(max-width:980px){.links{display:none}}
