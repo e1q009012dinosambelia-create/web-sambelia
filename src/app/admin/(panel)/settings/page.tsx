@@ -135,7 +135,7 @@ const SECTIONS: Section[] = [
     fields: [
       { key: "soundOn", label: "Tampilkan tombol suara alam?", type: "select", options: [["yes", "Ya"], ["no", "Tidak"]] },
       { key: "soundDefault", label: "Suara pertama yang diputar", type: "select",
-        options: [["birds", "Kicau burung"], ["waves", "Desir ombak"], ["rain", "Rintik hujan"], ["flute", "Seruling bambu"]] },
+        options: [["birds", "Kicau burung"], ["waves", "Desir ombak"], ["rain", "Rintik hujan"], ["flute", "Suling Lombok (pelog Sasak)"]] },
       { key: "soundAuto", label: "Kapan mulai berbunyi?", type: "select",
         options: [["auto", "Langsung saat website dibuka (bila browser menahan, mulai di ketukan pertama)"], ["tap", "Saat pengunjung pertama kali mengetuk/klik halaman"], ["manual", "Hanya bila pengunjung menekan tombol musik"]] },
       { key: "soundBirds", label: "Rekaman burung (opsional, MP3)", type: "media", accept: "audio/*" },

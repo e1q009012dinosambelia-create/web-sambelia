@@ -13,7 +13,7 @@ type Props = {
 const TXT = {
   id: {
     title: "Suara alam Sambelia", sub: "Pilih suasana untuk menemani Anda menjelajah.",
-    birds: "Kicau burung", waves: "Desir ombak", rain: "Rintik hujan", flute: "Seruling bambu",
+    birds: "Kicau burung", waves: "Desir ombak", rain: "Rintik hujan", flute: "Suling Lombok",
     play: "Putar", pause: "Jeda", vol: "Volume", open: "Suara alam", close: "Tutup",
     invite: "Jelajahi Sambelia dengan suara alam?", yes: "Putar", no: "Nanti saja",
     started: "Suara alam diputar · ketuk ikon musik untuk mengganti atau mematikan",
@@ -21,7 +21,7 @@ const TXT = {
   },
   en: {
     title: "Sounds of Sambelia", sub: "Choose a mood to accompany your journey.",
-    birds: "Birdsong", waves: "Gentle waves", rain: "Gentle rain", flute: "Bamboo flute",
+    birds: "Birdsong", waves: "Gentle waves", rain: "Gentle rain", flute: "Lombok flute",
     play: "Play", pause: "Pause", vol: "Volume", open: "Nature sounds", close: "Close",
     invite: "Explore Sambelia with sounds of nature?", yes: "Play", no: "Not now",
     started: "Nature sounds playing · tap the music icon to change or turn off",

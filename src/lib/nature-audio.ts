@@ -73,37 +73,37 @@ function every(ctx: BaseAudioContext, minS: number, maxS: number, fn: (t: number
   return () => { alive = false; clearTimeout(timer); };
 }
 
-// ---------- OMBAK: desiran air yang lembut menyapu pasir (tanpa debur & tanpa gemuruh) ----------
+// ---------- OMBAK: desiran air yang lembut, satu sapuan lalu hening sejenak (ada jeda) ----------
 function waves(ctx: BaseAudioContext, out: AudioNode, until?: number): Stopper {
   const buf = noiseBuffer(ctx, 6);
   const stops: Stopper[] = [];
-  // desir halus yang selalu ada, seperti air tipis di bibir pantai
+  // latar desir yang sangat tipis supaya jeda tidak terasa "mati"
   const bed = loopNoise(ctx, buf);
-  const bh = ctx.createBiquadFilter(); bh.type = "highpass"; bh.frequency.value = 500;
-  const bl = ctx.createBiquadFilter(); bl.type = "lowpass"; bl.frequency.value = 2600;
-  const bg = ctx.createGain(); bg.gain.value = 0.11;
+  const bh = ctx.createBiquadFilter(); bh.type = "highpass"; bh.frequency.value = 600;
+  const bl = ctx.createBiquadFilter(); bl.type = "lowpass"; bl.frequency.value = 2000;
+  const bg = ctx.createGain(); bg.gain.value = 0.025;
   bed.connect(bh).connect(bl).connect(bg).connect(out); bed.start();
   stops.push(() => bed.stop());
-  [0, 1, 2].forEach((layer) => {
-    // tiap lapisan = satu sapuan air "sshhh…" yang naik dan turun perlahan
-    const src = loopNoise(ctx, buf);
-    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 450;
-    const bp = ctx.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 1200; bp.Q.value = 0.3;
-    const g = ctx.createGain(); g.gain.value = 0.0001;
-    const pan = ctx.createStereoPanner(); pan.pan.value = [-0.45, 0.45, 0][layer];
-    src.connect(hp).connect(bp).connect(g).connect(pan).connect(out); src.start();
-    stops.push(() => src.stop());
-    stops.push(every(ctx, 8, 12, (t) => {
-      const t0 = t + layer * 3.3 + Math.random() * 1.5;
-      const peak = 0.3 + Math.random() * 0.12;
-      g.gain.cancelScheduledValues(t0);
-      g.gain.setTargetAtTime(peak, t0, 1.6);           // desir datang pelan
-      g.gain.setTargetAtTime(0.008, t0 + 3.8, 2.2);    // lalu menghilang lembut
-      bp.frequency.cancelScheduledValues(t0);
-      bp.frequency.setTargetAtTime(2400 + Math.random() * 600, t0, 1.6);
-      bp.frequency.setTargetAtTime(1100, t0 + 3.6, 2.4);
-    }, until));
-  });
+  // satu sumber sapuan yang bergantian kiri–kanan, tidak pernah menumpuk
+  const src = loopNoise(ctx, buf);
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 420;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1000; lp.Q.value = 0.3;
+  const g = ctx.createGain(); g.gain.value = 0.0001;
+  const pan = ctx.createStereoPanner(); pan.pan.value = 0;
+  src.connect(hp).connect(lp).connect(g).connect(pan).connect(out); src.start();
+  stops.push(() => src.stop());
+  let side = 1;
+  stops.push(every(ctx, 10, 13, (t0) => {
+    side = -side;
+    const peak = 0.55 + Math.random() * 0.12;
+    pan.pan.setTargetAtTime(side * (0.2 + Math.random() * 0.25), t0, 1);
+    g.gain.cancelScheduledValues(t0);
+    g.gain.setTargetAtTime(peak, t0, 1.2);             // sapuan datang (± 2,5 detik)
+    g.gain.setTargetAtTime(0.0001, t0 + 2.8, 1.0);      // menghilang lembut, lalu hening ± 5 detik
+    lp.frequency.cancelScheduledValues(t0);
+    lp.frequency.setTargetAtTime(2300 + Math.random() * 500, t0, 1.2);
+    lp.frequency.setTargetAtTime(900, t0 + 2.6, 1.2);
+  }, until));
   return () => stops.forEach((s) => s());
 }
 
@@ -173,94 +173,112 @@ function birds(ctx: BaseAudioContext, out: AudioNode, until?: number): Stopper {
   return () => stops.forEach((s) => s());
 }
 
-// ---------- SERULING: melodi suling yang manis & menenangkan, diiringi petikan kecapi lembut ----------
-// Melodi tetap (tidak acak) dalam tangga nada pentatonik G mayor, tempo pelan, dengan iringan akor G – Em – C – D.
-const NOTE: Record<string, number> = {
-  G3: 196.0, A3: 220.0, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.0, A4: 440.0, B4: 493.88,
-  C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0,
-  C3: 130.81, D3: 146.83, E3: 164.81, Fs3: 185.0,
+// ---------- SERULING: suling bambu khas Lombok (Sasak) ----------
+// Tangga nada pelog (1 2 3 5 6), dimainkan mengalir (legato) dengan luncuran nada, hiasan cengkok,
+// getar napas pada nada panjang, dan gong lembut sebagai penanda frasa seperti iringan gamelan Sasak.
+const PELOG: Record<string, number> = {
+  E4: 329.63, F4: 349.23, A4: 440.0, Bb4: 466.16, C5: 523.25, E5: 659.25, F5: 698.46, A5: 880.0,
 };
-const PHRASES: { mel: [string, number][]; chord: string[] }[] = [
-  { mel: [["D5", 1], ["E5", 1], ["G5", 2], ["E5", 1], ["D5", 1], ["B4", 2]], chord: ["G3", "B3", "D4", "G4"] },
-  { mel: [["G4", 1], ["A4", 1], ["B4", 1], ["D5", 1], ["B4", 2], ["A4", 2]], chord: ["E3", "G3", "B3", "E4"] },
-  { mel: [["E5", 1.5], ["D5", 0.5], ["B4", 1], ["A4", 1], ["G4", 2], ["A4", 2]], chord: ["C3", "G3", "C4", "E4"] },
-  { mel: [["B4", 1], ["A4", 1], ["G4", 1], ["A4", 1], ["B4", 2], ["D5", 2]], chord: ["D3", "A3", "D4", "Fs4"] },
-  { mel: [["D5", 1], ["G5", 1], ["E5", 2], ["D5", 1], ["E5", 1], ["D5", 2]], chord: ["G3", "B3", "D4", "G4"] },
-  { mel: [["B4", 1], ["D5", 1], ["E5", 1], ["D5", 1], ["B4", 2], ["G4", 2]], chord: ["E3", "G3", "B3", "E4"] },
-  { mel: [["A4", 1], ["B4", 1], ["D5", 1.5], ["B4", 0.5], ["A4", 2], ["G4", 2]], chord: ["C3", "G3", "C4", "E4"] },
-  { mel: [["A4", 1], ["B4", 0.5], ["A4", 0.5], ["G4", 4], ["G4", 0]], chord: ["D3", "A3", "D4", "Fs4"] },
+const SULING: [string, number][][] = [
+  [["E5", 1], ["F5", 0.5], ["E5", 0.5], ["C5", 1], ["A4", 3]],
+  [["A4", 0.5], ["C5", 0.5], ["E5", 2], ["F5", 0.5], ["E5", 0.5], ["C5", 0.5], ["Bb4", 0.5], ["A4", 3]],
+  [["F5", 1], ["A5", 2], ["F5", 0.5], ["E5", 0.5], ["C5", 1], ["E5", 3]],
+  [["C5", 0.5], ["Bb4", 0.5], ["A4", 1], ["F4", 1], ["E4", 0.5], ["F4", 0.5], ["A4", 4]],
+  [["A4", 1], ["C5", 1], ["E5", 1.5], ["C5", 0.5], ["Bb4", 1], ["A4", 3]],
+  [["E5", 0.5], ["F5", 0.5], ["A5", 1], ["F5", 1], ["E5", 1], ["C5", 1], ["E5", 3]],
 ];
 
 function flute(ctx: BaseAudioContext, out: AudioNode, until?: number): Stopper {
-  const BEAT = 60 / 63; // tempo pelan
+  const BEAT = 60 / 54; // pelan, mengalir
   const stops: Stopper[] = [];
-  const rv = reverb(ctx, 3.2, 3); const wet = ctx.createGain(); wet.gain.value = 0.32;
+  const rv = reverb(ctx, 3.4, 3.2); const wet = ctx.createGain(); wet.gain.value = 0.3;
   rv.connect(wet).connect(out);
-  const dry = ctx.createGain(); dry.gain.value = 0.85; dry.connect(out);
-  const fluteNote = (t: number, f: number, dur: number, v: number) => {
-    if (dur <= 0) return;
-    const g = ctx.createGain();
-    const parts: [number, number][] = [[1, 1], [2, 0.1], [3, 0.035]]; // nada dasar + harmonik lembut
-    const oscs = parts.map(([mul, amp]) => {
-      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f * mul;
-      const a = ctx.createGain(); a.gain.value = amp; o.connect(a).connect(g); return o;
+  const dry = ctx.createGain(); dry.gain.value = 0.9; dry.connect(out);
+  const air = noiseBuffer(ctx, 4, false);
+
+  // satu frasa = satu tiupan panjang: nada meluncur dari satu ke berikutnya seperti suling sungguhan
+  const phrase = (t0: number, notes: [string, number][]) => {
+    const total = notes.reduce((n, [, b]) => n + b, 0) * BEAT;
+    const end = t0 + total;
+    const o = ctx.createOscillator(); o.type = "sine";
+    const h2 = ctx.createOscillator(); h2.type = "sine";
+    const h3 = ctx.createOscillator(); h3.type = "sine";
+    const a2 = ctx.createGain(); a2.gain.value = 0.16; const a3 = ctx.createGain(); a3.gain.value = 0.05;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t0);
+    o.connect(g); h2.connect(a2).connect(g); h3.connect(a3).connect(g);
+    // desah udara bambu yang ikut terdengar sepanjang tiupan
+    const n = ctx.createBufferSource(); n.buffer = air; n.loop = true;
+    const nf = ctx.createBiquadFilter(); nf.type = "bandpass"; nf.Q.value = 1.2;
+    const ng = ctx.createGain(); ng.gain.value = 0.05;
+    n.connect(nf).connect(ng).connect(g);
+    // getar napas (vibrato) yang menguat pada nada panjang
+    const vib = ctx.createOscillator(); vib.frequency.value = 5.4;
+    const vd = ctx.createGain(); vd.gain.value = 0;
+    vib.connect(vd);
+    vd.connect(o.frequency);
+    const m2 = ctx.createGain(); m2.gain.value = 2; vd.connect(m2).connect(h2.frequency);
+    const m3 = ctx.createGain(); m3.gain.value = 3; vd.connect(m3).connect(h3.frequency);
+
+    let t = t0;
+    notes.forEach(([name, beats], i) => {
+      const f = PELOG[name];
+      const dur = beats * BEAT;
+      const setF = (hz: number, at: number, glide: number) => {
+        [o.frequency, h2.frequency, h3.frequency].forEach((p, k) => {
+          if (i === 0 && at === t0) p.setValueAtTime(hz * (k + 1), at);
+          else p.setTargetAtTime(hz * (k + 1), at, glide);
+        });
+        nf.frequency.setTargetAtTime(hz * 2, at, 0.05);
+      };
+      // cengkok: hiasan cepat dari nada atas sebelum nada panjang
+      if (dur >= 2 * BEAT && i > 0) { setF(f * 1.12, t, 0.015); setF(f, t + 0.09, 0.025); }
+      else setF(f, t, i === 0 ? 0 : 0.03);
+      // artikulasi: sedikit turun di sela nada, lalu tiupan penuh
+      const v = 0.1 * (dur >= 2 * BEAT ? 1 : 0.88);
+      if (i === 0) g.gain.linearRampToValueAtTime(v, t + 0.18);
+      else { g.gain.setTargetAtTime(v * 0.55, t - 0.02, 0.01); g.gain.setTargetAtTime(v, t + 0.04, 0.04); }
+      // vibrato hanya pada nada panjang, muncul setelah sebentar
+      vd.gain.setTargetAtTime(0, t, 0.05);
+      if (dur >= 1.5 * BEAT) vd.gain.setTargetAtTime(f * 0.009, t + 0.45, 0.25);
+      t += dur;
     });
-    // vibrato halus yang baru muncul setelah nada tertahan sebentar
-    const vib = ctx.createOscillator(); vib.frequency.value = 4.8;
-    const vg = ctx.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.setValueAtTime(0, t + 0.35); vg.gain.linearRampToValueAtTime(f * 0.0045, t + Math.max(0.6, dur * 0.7));
-    vib.connect(vg); oscs.forEach((o) => vg.connect(o.frequency));
-    const end = t + dur;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.09);
-    g.gain.linearRampToValueAtTime(v * 0.8, t + Math.max(0.15, dur * 0.85));
-    g.gain.exponentialRampToValueAtTime(0.0001, end + 0.28);
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200;
+    g.gain.setTargetAtTime(0, end - 0.25, 0.22);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3800;
     g.connect(lp); lp.connect(dry); lp.connect(rv);
-    [...oscs, vib].forEach((x) => { x.start(t); x.stop(end + 0.35); });
+    [o, h2, h3, vib, n].forEach((x) => { x.start(t0); x.stop(end + 1.5); });
+    return total;
   };
 
-  // petikan kecapi: nada segitiga yang cepat meredup
-  const pluck = (t: number, f: number, v: number) => {
-    const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(1700, t); lp.frequency.exponentialRampToValueAtTime(600, t + 1.2);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-    o.connect(lp).connect(g); g.connect(dry); g.connect(rv);
-    o.start(t); o.stop(t + 2.3);
-  };
-  // alas akor yang sangat lembut
-  const pad = (t: number, notes: string[], dur: number) => {
-    notes.slice(0, 3).forEach((n) => {
-      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = NOTE[n];
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.018, t + 1.5); g.gain.setValueAtTime(0.018, t + dur - 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur + 1);
-      o.connect(g).connect(rv); o.start(t); o.stop(t + dur + 1.1);
+  // gong lembut di awal frasa, seperti gamelan Sasak dari kejauhan
+  const gong = (t: number) => {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.03); g.gain.setTargetAtTime(0, t + 0.1, 2.2);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600;
+    [[98, 1], [99.3, 0.8], [196.5, 0.35], [271, 0.15]].forEach(([f, a]) => {
+      const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+      const og = ctx.createGain(); og.gain.value = a; o.connect(og).connect(g);
+      o.start(t); o.stop(t + 9);
     });
-  };
-
-  const playPhrase = (t: number, p: (typeof PHRASES)[number]) => {
-    const beats = p.mel.reduce((n, [, b]) => n + b, 0);
-    const len = (beats + 1) * BEAT; // + satu ketukan jeda napas
-    pad(t, p.chord, len);
-    // arpeggio kecapi naik-turun, satu petikan tiap ketukan
-    const arp = [0, 1, 2, 3, 2, 1];
-    for (let i = 0; i < beats + 1; i++) pluck(t + i * BEAT, NOTE[p.chord[arp[i % arp.length]]] * 2, i % 4 === 0 ? 0.075 : 0.05);
-    let tt = t;
-    for (const [n, b] of p.mel) { fluteNote(tt, NOTE[n], b * BEAT * 0.96, 0.15); tt += b * BEAT; }
-    return len;
+    g.connect(lp); lp.connect(dry); lp.connect(rv);
   };
 
   let i = 0;
-  let next = ctx.currentTime + 0.4;
+  let next = ctx.currentTime + 0.5;
+  const play = (t: number) => {
+    if (i % 2 === 0) gong(t);
+    const len = phrase(t + 0.25, SULING[i % SULING.length]);
+    i++;
+    return len + 0.25 + BEAT * (1 + Math.random() * 0.8); // jeda napas antar frasa
+  };
   const horizon = until ?? Infinity;
   if (Number.isFinite(horizon)) {
-    while (next < horizon) next += playPhrase(next, PHRASES[i++ % PHRASES.length]);
+    while (next < horizon) next += play(next);
     return () => undefined;
   }
   let alive = true;
   let timer: ReturnType<typeof setTimeout>;
   const tick = () => {
     if (!alive) return;
-    while (next < ctx.currentTime + 2) next += playPhrase(next, PHRASES[i++ % PHRASES.length]);
+    while (next < ctx.currentTime + 2) next += play(next);
     timer = setTimeout(tick, 500);
   };
   tick();
