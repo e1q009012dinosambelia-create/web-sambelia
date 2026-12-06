@@ -1172,3 +1172,7 @@ footer.foot a:hover{opacity:1;color:var(--gold2)}
 @media(max-width:900px){body:has(.ao-bar) .ns{bottom:92px}}
 @media(max-width:560px){.ns{left:12px;bottom:12px}.ns-btn{width:48px;height:48px}}
 @media (prefers-reduced-motion: reduce){.ns-eq b,.ns.on .ns-btn,.ns-panel,.ns-invite,.ns-toast{animation:none}}
+
+/* Tombol filter (chip): tulisan selalu terbaca, tidak bergantung pada pemeriksaan kontras */
+.chip:not(.on){color:var(--ink)}
+.chip.on,.chip.on:hover{color:#fff}

@@ -20,7 +20,7 @@ const PV = ".card .art, .xp-card, .dh, .why-photo, .contact-box, .investor-band,
 const TONE = [
   "section", "footer", ".card", ".pkc", ".fbox", ".panel", ".info", ".terms-box", ".contact-box", ".faq details",
   ".quote", ".facts > div", ".search", ".empty", ".ao-card", ".ao-bar", ".dd-menu", ".mobile-menu", ".map-box",
-  ".chip", ".vl a", ".est", ".investor-band", ".fd", ".dg > *", ".pk-foot", ".xp", ".why", ".top",
+  ".vl a", ".est", ".investor-band", ".fd", ".dg > *", ".pk-foot", ".xp", ".why", ".top",
 ].join(",");
 
 function luminance(c: string): number | null {
@@ -54,10 +54,16 @@ export default function Motion() {
     window.addEventListener("resize", later);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener?.("change", later);
-    const mo = new MutationObserver(later);
+    // Periksa ulang setiap kali tampilan berubah (filter, tab, menu, tema), setelah animasi warna selesai
+    let t3 = 0;
+    const settle = () => { window.clearTimeout(t3); t3 = window.setTimeout(applyContrast, 320); };
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => m.attributeName !== "data-tone" && m.attributeName !== "style")) settle();
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme", "aria-current"], subtree: true, childList: true });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
-      window.clearTimeout(t); window.clearTimeout(t2);
+      window.clearTimeout(t); window.clearTimeout(t2); window.clearTimeout(t3);
       document.removeEventListener("click", later);
       window.removeEventListener("resize", later);
       mq.removeEventListener?.("change", later);
