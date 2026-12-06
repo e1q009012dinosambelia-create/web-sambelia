@@ -16,8 +16,19 @@ const GRAD: Record<string, [string, string]> = {
   "Pendakian & savana": ["#8a6a1e", "#d49a1f"],
   "Budaya & kuliner": ["#7a3f2b", "#e6b440"],
 };
+// Foto bawaan per kategori, dipakai bila destinasi belum punya foto sendiri
+export const categoryPhoto = (category: string) => {
+  const c = category.toLowerCase();
+  if (/pantai|gili|laut|beach|island|bahari|snorkel/.test(c)) return "/img/exp-2.jpg";
+  if (/daki|savana|hik|gunung|bukit|trek|alam|air terjun/.test(c)) return "/img/exp-1.jpg";
+  if (/budaya|kuliner|culture|food|tenun|adat/.test(c)) return "/img/exp-3.jpg";
+  if (/desa|village|sawah|homestay|agro/.test(c)) return "/img/exp-4.jpg";
+  return "/img/hero-1.jpg";
+};
+
 export const coverBg = (category: string, photos: string[]) => {
   if (photos && photos[0]) return `url("${photos[0]}") center/cover`;
+  return `url("${categoryPhoto(category)}") center/cover`;
   const g = GRAD[category] ?? ["#0e4a55", "#4fb3bf"];
   return `linear-gradient(135deg, ${g[0]}, ${g[1]})`;
 };

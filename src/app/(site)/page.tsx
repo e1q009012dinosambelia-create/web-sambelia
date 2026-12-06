@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getSite, pairs, safeUrl } from "@/lib/settings";
 import { renderRich } from "@/lib/rich";
-import { coverBg, rupiah, siteUrl } from "@/lib/site";
+import { categoryPhoto, coverBg, rupiah, siteUrl } from "@/lib/site";
 import { getDict } from "@/lib/lang";
 import { catLabel, enOf, pickSetting, pickText } from "@/lib/i18n";
 import PageBackground from "@/components/PageBackground";
@@ -20,12 +20,6 @@ const PILLAR_ICON = [
   "M16 28V16M16 16c0-6 4-10 10-10 0 6-4 10-10 10ZM16 19c0-5-3-8-9-8 0 5 3 8 9 8ZM8 28h16",
 ];
 
-// Ikon kategori pengalaman (satu gaya garis yang sama)
-const CAT_ICON: Record<string, string> = {
-  "Pantai & gili": "M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 21c3 0 3-2 6-2s3 2 6 2 3-2 6-2M12 3v8M8 7l4-4 4 4",
-  "Pendakian & savana": "M3 20 10 8l4 6 3-4 4 10ZM15 5a2 2 0 1 0 0-.1",
-  "Budaya & kuliner": "M4 11h16M5 11a7 7 0 0 0 14 0M9 4c0 2 2 2 2 4M13 4c0 2 2 2 2 4",
-};
 
 export default async function Home() {
   const s = await getSite();
@@ -36,7 +30,6 @@ export default async function Home() {
   ]);
   // destinasi unggulan: utamakan yang sudah punya foto
   const featuredDest = [...dests].sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0)).slice(0, 3);
-  const cats = Array.from(new Set<string>(dests.map((d) => d.category)));
 
   const img = safeUrl(s.heroImage);
   const vid = safeUrl(s.heroVideo);
@@ -59,11 +52,18 @@ export default async function Home() {
   const thumb = safeUrl(s.videoThumb) || "/img/video.jpg";
   const whyImg = safeUrl(s.whyImage) || "/img/why.jpg";
   const whyPoints = pickSetting(s, "whyPoints", lang).split("\n").map((x) => x.trim()).filter(Boolean);
-  const exps = [1, 2, 3, 4].map((k) => ({
-    title: pickSetting(s, `exp${k}Title` as "exp1Title", lang),
-    img: safeUrl(s[`exp${k}Image` as "exp1Image"]) || `/img/exp-${k}.jpg`,
-    href: /^\/[\w\-/?=&#%]*$/.test(s[`exp${k}Link` as "exp1Link"]) ? s[`exp${k}Link` as "exp1Link"] : "/destinasi",
-  }));
+  // Kartu "pengalaman" diambil otomatis dari kategori destinasi: cukup diatur di menu Destinasi
+  const catCount = new Map<string, number>();
+  dests.forEach((d) => catCount.set(d.category, (catCount.get(d.category) ?? 0) + 1));
+  const exps = [...catCount.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c, n]) => {
+    const withPhoto = dests.find((d) => d.category === c && d.photos.some((u) => safeUrl(u)));
+    return {
+      title: catLabel(lang, c),
+      count: n,
+      img: withPhoto ? safeUrl(withPhoto.photos.find((u) => safeUrl(u)) ?? "") : categoryPhoto(c),
+      href: `/destinasi?kategori=${encodeURIComponent(c)}`,
+    };
+  });
   const facts = pairs(pickSetting(s, "stats", lang));
   const quotes = pairs(pickSetting(s, "testimonials", lang));
 
@@ -134,7 +134,7 @@ export default async function Home() {
           <div className="xp-cards">
             {exps.map((x, k) => (
               <Link key={k} className="xp-card" href={x.href} style={{ backgroundImage: `url("${x.img}")` }}>
-                <span className="xp-t">{x.title}</span>
+                <span className="xp-t">{x.title}<small>{x.count} {en ? (x.count === 1 ? "destination" : "destinations") : "destinasi"}</small></span>
                 <span className="xp-go" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 12h12M13 7l5 5-5 5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </span>
@@ -238,23 +238,6 @@ export default async function Home() {
             </figcaption>
           </figure>
         </section>
-
-        {/* ===== Kategori pengalaman ===== */}
-        {cats.length > 0 && (
-          <section className="sec" aria-labelledby="h-exp">
-            <div className="sec-head"><div><h2 id="h-exp">{t.home.experiences}</h2><p>{t.home.experiencesSub}</p></div></div>
-            <div className="exp">
-              {cats.map((c) => (
-                <Link key={c} className="exp-item" href={`/destinasi?kategori=${encodeURIComponent(c)}`}>
-                  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-                    <path d={CAT_ICON[c] ?? "M4 12h16M12 4v16"} stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span>{catLabel(lang, c)}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* ===== Destinasi unggulan ===== */}
         {featuredDest.length > 0 && (

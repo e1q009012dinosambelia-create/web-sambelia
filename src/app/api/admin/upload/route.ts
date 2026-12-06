@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => null)) as { name?: string; type?: string; size?: number; folder?: string } | null;
   const type = String(b?.type ?? "");
   const size = Number(b?.size ?? 0);
-  if (!/^(image|video)\/[\w.+-]+$/.test(type)) return NextResponse.json({ error: "Hanya file gambar atau video." }, { status: 400 });
+  if (!/^(image|video|audio)\/[\w.+-]+$/.test(type)) return NextResponse.json({ error: "Hanya file gambar, video, atau audio." }, { status: 400 });
   if (size > MAX) return NextResponse.json({ error: "Ukuran file maksimal 50 MB." }, { status: 400 });
 
   const folder = /^[a-z0-9-]{1,30}$/.test(String(b?.folder ?? "")) ? String(b?.folder) : "umum";

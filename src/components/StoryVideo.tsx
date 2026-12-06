@@ -15,6 +15,7 @@ export default function StoryVideo({ url, className, children, label, closeLabel
 }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent("sj-video", { detail: open })); // jeda suara alam selama video diputar
     if (!open) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("keydown", esc);

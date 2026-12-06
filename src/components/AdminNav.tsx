@@ -1,20 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { ADMIN_NAV } from "@/lib/admin-nav";
 
-const NAV: [string, string][] = [
-  ["/admin", "Ringkasan"],
-  ["/admin/bookings", "Pemesanan"],
-  ["/admin/inquiries", "Pertanyaan investor"],
-  ["/admin/destinations", "Destinasi"],
-  ["/admin/villages", "Desa"],
-  ["/admin/packages", "Paket tour"],
-  ["/admin/founder", "Founder"],
-  ["/admin/pages", "Banner & background"],
-  ["/admin/settings", "Tampilan & teks"],
-];
+export const Ico = ({ d, size = 20 }: { d: string; size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <path d={d} stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
-export default function AdminNav() {
+// Sidebar melayang berbentuk pil gelap dengan ikon; nama menu muncul sebagai tooltip
+export default function AdminNav({ alerts = 0 }: { alerts?: number }) {
   const path = usePathname() || "";
   const router = useRouter();
   async function logout() {
@@ -23,15 +19,31 @@ export default function AdminNav() {
     router.refresh();
   }
   return (
-    <aside className="side">
-      <Link className="logo" href="/admin">Sambelia Admin</Link>
-      {NAV.map(([href, label]) => {
-        const on = href === "/admin" ? path === "/admin" : path.startsWith(href);
-        return <Link key={href} href={href} className={on ? "on" : ""}>{label}</Link>;
-      })}
-      <Link href="/" target="_blank">Lihat website ↗</Link>
+    <aside className="side" aria-label="Menu admin">
+      <Link className="side-logo" href="/admin" aria-label="Sambelia Admin">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 16 9 8l3.5 4L16 7l5 9M2 19.5c3-1.6 5-1.6 8 0s5 1.6 8 0 3.5-1 4-1" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </Link>
+      <nav className="side-nav">
+        {ADMIN_NAV.map((n) => {
+          const on = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
+          return (
+            <Link key={n.href} href={n.href} className={on ? "on" : ""} aria-label={n.label} aria-current={on ? "page" : undefined}>
+              <Ico d={n.icon} />
+              {n.href === "/admin/bookings" && alerts > 0 && <i className="side-dot" aria-hidden="true" />}
+              <span className="tip">{n.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
       <div className="sp" />
-      <button onClick={logout}>Keluar</button>
+      <Link href="/" target="_blank" aria-label="Lihat website">
+        <Ico d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+        <span className="tip">Lihat website ↗</span>
+      </Link>
+      <button type="button" onClick={logout} aria-label="Keluar">
+        <Ico d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4" />
+        <span className="tip">Keluar</span>
+      </button>
     </aside>
   );
 }

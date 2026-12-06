@@ -9,7 +9,17 @@ export default async function PageBackground({ page }: { page: string }) {
   const img = safeUrl(b.bgImage);
   const vid = safeUrl(b.bgVideo);
   const kind = b.bg === "video" && vid ? "video" : b.bg === "image" && img ? "image" : b.bg === "color" ? "color" : "gradient";
-  const dark = b.bgTone === "dark";
+  // Warna tulisan otomatis: untuk latar warna/gradasi dihitung dari kecerahan warnanya,
+  // untuk foto/video mengikuti pilihan "nuansa" di admin.
+  const lum = (hex: string) => {
+    const h = hex.replace("#", "");
+    const f = h.length === 3 ? h.split("").map((x) => x + x).join("") : h.slice(0, 6);
+    const [r, g, bb] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bb;
+  };
+  const dark = kind === "image" || kind === "video"
+    ? b.bgTone === "dark"
+    : (kind === "color" ? lum(a) : (lum(a) + lum(c)) / 2) < 0.3;
   const glass = b.bgCard !== "solid";
   const shade = Math.min(90, Math.max(0, Number(b.bgShade) || 0)) / 100;
 

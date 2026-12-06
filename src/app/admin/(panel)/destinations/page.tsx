@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 const FIELDS: Field[] = [
   { key: "name", label: "Nama destinasi", type: "text", required: true },
   { key: "slug", label: "Slug (alamat halaman)", type: "text", hint: "Contoh: gili-petagan → /destinasi/gili-petagan. Kosongkan agar dibuat otomatis dari nama." },
-  { key: "category", label: "Kategori", type: "select", options: [["Pantai & gili", "Pantai & gili"], ["Pendakian & savana", "Pendakian & savana"], ["Budaya & kuliner", "Budaya & kuliner"]] },
+  { key: "category", label: "Kategori", type: "select", options: [["Pantai & gili", "Pantai & gili"], ["Pendakian & savana", "Pendakian & savana"], ["Budaya & kuliner", "Budaya & kuliner"], ["Desa & homestay", "Desa & homestay"], ["Air terjun & hutan", "Air terjun & hutan"]], hint: "Kategori ini juga menjadi kartu \"Pengalaman\" di Beranda (4 kategori terbanyak)." },
   { key: "summary", label: "Ringkasan singkat (tampil di kartu)", type: "text", required: true },
   { key: "description", label: "Deskripsi lengkap", type: "rich" },
   { key: "photos", label: "Foto", type: "media-lines", hint: "Upload satu per satu, atau tempel link foto (satu per baris). Foto pertama menjadi sampul kartu dan banner halaman detail." },

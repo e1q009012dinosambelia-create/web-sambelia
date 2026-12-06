@@ -195,7 +195,7 @@ const en: Dict = {
     disclaimer: "Destination data, prices and simulations are illustrative and not a guarantee of results.",
   },
   legal: { privacy: "Privacy Policy", terms: "Terms & Conditions" },
-  cats: { "Pantai & gili": "Beaches & islands", "Pendakian & savana": "Hiking & savanna", "Budaya & kuliner": "Culture & food" },
+  cats: { "Pantai & gili": "Beaches & islands", "Pendakian & savana": "Hiking & savanna", "Budaya & kuliner": "Culture & food", "Desa & homestay": "Village & homestay", "Air terjun & hutan": "Waterfalls & forest" },
   scope: { SAMBELIA: "Sambelia", SEKITAR: "Sambelia & surroundings" },
 };
 
