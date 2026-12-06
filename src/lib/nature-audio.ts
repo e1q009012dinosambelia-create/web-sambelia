@@ -7,6 +7,19 @@ export const SOUND_KEYS: SoundKey[] = ["birds", "waves", "rain", "flute"];
 
 type Stopper = () => void;
 
+// 0,5 detik suara senyap (WAV 8 kHz) — dipakai agar iPhone tetap membunyikan suara saat tombol senyap aktif
+const SILENT_WAV = (() => {
+  if (typeof window === "undefined") return "";
+  const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let s = ""; b.forEach((x) => { s += String.fromCharCode(x); });
+  return "data:audio/wav;base64," + btoa(s);
+})();
+
 function noiseBuffer(ctx: BaseAudioContext, seconds = 4, pink = true) {
   const len = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -306,10 +319,40 @@ export class NatureAudio {
     return !!this.ctx && this.ctx.state === "running" && this.current !== null;
   }
 
+  private keepAlive: HTMLAudioElement | null = null;
+
+  private makeCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new AC();
+    }
+    return this.ctx;
+  }
+
+  /**
+   * Harus dipanggil LANGSUNG di dalam ketukan/klik pengunjung (tanpa menunggu).
+   * - iPhone/iPad hanya mengizinkan suara yang dinyalakan dari ketukan.
+   * - Di iPhone, suara Web Audio dibisukan oleh tombol senyap (silent). Memutar audio senyap lewat elemen <audio>
+   *   membuat iPhone memperlakukan suara website sebagai "musik", sehingga tetap terdengar.
+   */
+  unlock() {
+    try {
+      const ctx = this.makeCtx();
+      if (ctx.state !== "running") void ctx.resume().catch(() => undefined);
+      if (!this.keepAlive) {
+        const a = new Audio(SILENT_WAV);
+        a.loop = true; a.setAttribute("playsinline", ""); a.volume = 0.01;
+        this.keepAlive = a;
+      }
+      void this.keepAlive.play().catch(() => undefined);
+      if (this.el && this.el.paused) void this.el.play().catch(() => undefined);
+    } catch { /* abaikan */ }
+  }
+
   /** dipanggil saat pengunjung pertama kali mengetuk/klik: aktifkan suara yang tertahan */
   async resume() {
+    this.unlock();
     if (this.ctx && this.ctx.state === "suspended") await this.ctx.resume().catch(() => undefined);
-    if (this.el && this.el.paused) await this.el.play().catch(() => undefined);
   }
 
   setVolume(v: number) {
@@ -327,17 +370,13 @@ export class NatureAudio {
       const el = new Audio(url);
       el.loop = true; el.volume = 0; el.preload = "auto";
       this.el = el;
-      await el.play().catch(() => undefined);
+      void el.play().catch(() => undefined);
       const target = this.vol; let v = 0;
       const fade = setInterval(() => { v += 0.05; if (!this.el || this.el !== el) return clearInterval(fade); el.volume = Math.min(target, v); if (v >= target) clearInterval(fade); }, 80);
       return;
     }
-    if (!this.ctx) {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new AC();
-    }
-    const ctx = this.ctx;
-    if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
+    const ctx = this.makeCtx();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined); // jangan ditunggu: di iPhone bisa tertahan sampai ketukan
     const comp = ctx.createDynamicsCompressor();
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -358,6 +397,7 @@ export class NatureAudio {
       let v = el.volume;
       const f = setInterval(() => { v -= 0.06; el.volume = Math.max(0, v); if (v <= 0) { clearInterval(f); el.pause(); } }, 60);
     }
+    this.keepAlive?.pause();
     this.stop = null; this.master = null; this.el = null; this.current = null;
   }
 }

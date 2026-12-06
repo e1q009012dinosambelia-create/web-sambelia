@@ -18,8 +18,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   ]);
   return (
     <div className="adm">
-      {/* huruf miring untuk aksen judul dashboard */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" />
+      {/* huruf yang sama dengan website: Cormorant Garamond (judul) & Figtree (teks) */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600;700&display=swap" />
       <div className="adm-glow" aria-hidden="true" />
       <AdminNav alerts={newBookings} />
       <div className="main">

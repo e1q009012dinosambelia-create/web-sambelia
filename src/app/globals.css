@@ -1218,3 +1218,99 @@ body:has(.hx,.scene,.cine) .links > a.nv:hover,body:has(.hx,.scene,.cine) .links
 .mobile-menu .wrap > a:not(.btn){display:none}
 .links a.nc,.links a.nc:hover{color:#fff;padding:0}
 @media(max-width:980px){.links{display:none}}
+
+/* ===================== ADMIN: SERAGAM DENGAN TAMPILAN WEBSITE =====================
+   Hijau tua laut, hijau hutan, gading, dan emas · judul Cormorant Garamond · foto alam */
+.adm,.login{--a-ink:#12242a;--a-mut:#5a6b6d;--a-line:rgba(18,36,42,.12);--a-card:rgba(255,253,248,.82);--a-navy:#0c3236;--a-acc:#1d6a54;--a-acc2:#e7b45a;
+  --ink:var(--a-ink);--mut:var(--a-mut);--line:var(--a-line);--surf:var(--a-card);--bg:#f8f4ec;--sea:#0c3236;--sea2:#14707e;
+  font-family:"Figtree",var(--fb),system-ui,sans-serif}
+.adm{background:radial-gradient(55% 40% at 90% 0%,rgba(231,180,90,.18),transparent 70%),radial-gradient(50% 45% at 0% 100%,rgba(29,106,84,.12),transparent 70%),linear-gradient(170deg,#faf6ee,#f1eadb)}
+.adm-glow{background:radial-gradient(35% 30% at 70% 30%,rgba(231,180,90,.12),transparent 70%)}
+.adm *{font-family:inherit}
+.adm .main h1,.adm h2,.adm h3,.adm .sect .toolbar b,.adm .sect h3{font-family:"Cormorant Garamond",var(--fh),Georgia,serif!important;letter-spacing:-.005em}
+.adm .main h1{font-weight:600;font-size:clamp(36px,4vw,52px)}
+.adm h2{font-weight:600;font-size:26px}
+.adm .main h1 em,.adm h2 em{font:italic 600 1.02em/1 "Cormorant Garamond",Georgia,serif;background:linear-gradient(90deg,#b7832b,#e7b45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* sidebar: hijau tua seperti header website */
+.adm .side{background:linear-gradient(180deg,#0f3b3f,#0a2a2d 60%,#163f31)}
+.side-logo{background:linear-gradient(135deg,#f0c26d,#c8892b);color:#0c3236;box-shadow:0 8px 18px -6px rgba(200,137,43,.7)}
+.adm .side a.on{background:rgba(231,180,90,.16);color:#f0c26d;box-shadow:inset 0 0 0 1px rgba(231,180,90,.35)}
+.adm .side a.on::before{background:var(--a-acc2)}
+.tip{background:#0a2a2d;font-family:"Figtree",sans-serif}
+.side-dot{background:#e7b45a;box-shadow:0 0 0 2px #0f3b3f}
+/* bilah atas */
+.pill-crumb,.asearch,.abell,.aprof > button{background:rgba(255,253,248,.85);border-color:rgba(18,36,42,.08)}
+.abell span{background:#c8892b;box-shadow:0 0 0 2px #faf6ee}
+.aprof .av{background:linear-gradient(135deg,#e7b45a,#1d6a54)}
+.apal [aria-selected="true"] button,.amenu a:hover,.amenu button:hover{background:rgba(29,106,84,.1);color:#1d6a54}
+.asearch:focus-within{box-shadow:0 0 0 3px rgba(231,180,90,.3)}
+.asearch input,.apal button,.amenu a,.amenu button,.who b,.tip{font-family:"Figtree",sans-serif}
+/* tombol: pil emas seperti website */
+.adm .btn,.login .btn{background:var(--a-acc2);color:#1d1a12;box-shadow:0 10px 22px -12px rgba(168,122,42,.8);font:600 14px "Figtree",sans-serif}
+.adm .btn:hover,.login .btn:hover{background:#f0c26d;color:#1d1a12}
+.adm .btn.alt{background:rgba(255,253,248,.9);color:var(--a-ink);border:1px solid var(--a-line)}
+.apill{background:rgba(255,253,248,.9);font-family:"Figtree",sans-serif}
+.adm .chip.on{background:#0c3236;border-color:#0c3236;color:#fff}
+.adm input:focus,.adm select:focus,.adm textarea:focus{border-color:#c8892b;box-shadow:0 0 0 3px rgba(231,180,90,.25)}
+.adm .tbl a,.adm .sub a,.adm .hint a,.adm .empty a{color:#1d6a54}
+/* kartu kaca gading */
+.adm .fbox,.adm .tbl,.adm .empty,.adm .kpi,.adm .en-box,.adm .pot-edit,.stat,.ring-card,.login .fbox{background:var(--a-card);border-color:rgba(255,255,255,.9);box-shadow:0 18px 40px -28px rgba(12,50,54,.45)}
+/* bagian di dalam form tidak lagi menjadi kartu di dalam kartu */
+.adm .fbox .sect{background:none;border:0;border-top:1px solid var(--a-line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:22px 0 6px;margin:0}
+.adm .fbox .sect:first-of-type{border-top:0;padding-top:0}
+.adm .sect .toolbar{align-items:center;flex-wrap:wrap;gap:10px}
+.adm .sect .toolbar b,.adm .sect h3{font-size:26px;font-weight:600}
+.adm .tbl th{background:rgba(241,234,219,.6)}
+.adm .tbl tbody tr:hover{background:rgba(231,180,90,.07)}
+.who-c > i{background:linear-gradient(135deg,#1d6a54,#0c3236)}
+.chipi.violet{background:rgba(200,137,43,.15);color:#a8741f}.chipi.sky{background:rgba(20,112,126,.13);color:#14707e}
+.chipi.green{background:rgba(47,122,85,.14);color:#2f7a55}.chipi.amber{background:rgba(192,80,77,.12);color:#b4463f}
+.stat b,.live-f b,.ring-card text{font-family:"Figtree",sans-serif}
+
+/* Ringkasan: sambutan di atas foto alam, seperti banner website */
+.dh-l{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:clamp(22px,3vw,36px);color:#fff;
+  background:linear-gradient(90deg,rgba(6,26,30,.82),rgba(6,26,30,.35)),url(/img/hero-1.jpg) 60% 40%/cover;box-shadow:0 30px 60px -30px rgba(12,50,54,.7)}
+.dh-eyebrow{display:block;font:600 11.5px "Figtree",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f0c26d;margin-bottom:10px}
+.dh-l .dh-pill{color:#fff}.dh-l .dh-pill span{color:rgba(255,255,255,.75)}
+.dh-l .dh-pill i{background:#e7b45a;box-shadow:0 0 0 3px rgba(231,180,90,.3)}
+.dash-hero h1{color:#fff!important;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.dash-hero h1 em{font-style:italic;background:linear-gradient(90deg,#f0c26d,#e7b45a);-webkit-background-clip:text;background-clip:text}
+.dh-l .apill{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4);backdrop-filter:blur(6px)}
+.dh-l .apill:last-child{background:#e7b45a;color:#1d1a12;border-color:#e7b45a}
+.live{background:linear-gradient(160deg,#0f3b3f,#0a2a2d 60%,#163f31)}
+.live::after{background:radial-gradient(closest-side,rgba(231,180,90,.25),transparent)}
+.live-line{stroke:#e7b45a;filter:drop-shadow(0 0 6px rgba(231,180,90,.7))}
+.live-pt{stroke:#e7b45a}
+.live-h b{font-family:"Figtree",sans-serif}
+
+/* Login: foto alam seperti banner website */
+.login{background:linear-gradient(90deg,rgba(6,26,30,.75),rgba(6,26,30,.35)),url(/img/hero-1.jpg) 60% 40%/cover}
+.login .logo{font:600 30px "Cormorant Garamond",Georgia,serif;color:var(--a-ink)}
+
+/* HP: bilah bawah ringkas (4 menu + tombol Menu), semua menu sebagai kartu foto */
+.adm .side .side-more,.adm-sheet{display:none}
+@media(max-width:760px){
+  .adm .side{background:linear-gradient(90deg,#0f3b3f,#0a2a2d);justify-content:space-around;overflow:visible;padding:8px 10px}
+  .side-nav{flex:1;justify-content:space-around}
+  .side-nav a:nth-child(n+5){display:none!important}
+  .adm .side .side-ext{display:none}
+  .adm .side .side-more{display:grid;width:auto;padding:0 14px;border-radius:999px;grid-auto-flow:column;gap:6px;color:#1d1a12;background:#e7b45a;height:44px}
+  .side-more-t{font:600 13px "Figtree",sans-serif}
+  .adm-sheet{display:block;position:fixed;left:10px;right:10px;bottom:84px;z-index:60;max-height:70vh;overflow:auto;padding:14px;border-radius:26px;
+    background:linear-gradient(160deg,rgba(15,59,63,.97),rgba(10,42,45,.97));box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:ns-in .3s cubic-bezier(.2,.7,.2,1)}
+  .adm-sheet-h{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:12px}
+  .adm-sheet-h b{font:600 24px "Cormorant Garamond",serif}
+  .adm .side .adm-sheet-h button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font-size:15px}
+  .adm-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .adm .side .asc{position:relative;width:auto;height:auto;place-items:initial;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:16/11;padding:10px 12px;border-radius:16px;
+    background-size:cover;background-position:center;color:#fff!important;text-decoration:none;border:0;text-align:left;font:inherit;cursor:pointer}
+  .adm .side .asc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(16,52,40,.9))}
+  .adm .side .asc.on{box-shadow:inset 0 0 0 2px #e7b45a}
+  .adm .side .asc.out{background:linear-gradient(135deg,#5a2a27,#2a1312)}
+  .adm .side .asc-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+  .asc-t{font:600 18px/1.05 "Cormorant Garamond",serif}
+  .adm .fbox > .row-actions{bottom:84px!important;border-radius:18px;padding:10px 12px!important;background:rgba(255,253,248,.97)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px -12px rgba(0,0,0,.3);z-index:5}
+  .adm .fbox > .row-actions .btn.alt{display:none}
+  .adm .fbox{padding:18px}
+  .dh-l{padding:22px}
+}

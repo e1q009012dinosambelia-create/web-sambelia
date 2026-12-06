@@ -11,7 +11,7 @@ import { verify } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 const DAY = 86_400_000;
-const STATUS_COLOR: Record<string, string> = { NEW: "#6d5dfc", CONFIRMED: "#22b8cf", PAID: "#2fbf71", CANCELLED: "#f0a04b" };
+const STATUS_COLOR: Record<string, string> = { NEW: "#c8892b", CONFIRMED: "#14707e", PAID: "#2f7a55", CANCELLED: "#c0504d" };
 
 // Grafik garis halus (path kurva) untuk kartu gelap
 function linePath(vals: number[], w: number, h: number) {
@@ -93,6 +93,7 @@ export default async function Dashboard() {
     <>
       <section className="dash-hero">
         <div className="dh-l">
+          <span className="dh-eyebrow">Sambelia Journeys · Admin</span>
           <p className="dh-pill"><i aria-hidden="true" />{newB > 0 ? `${newB} pemesanan baru menunggu` : "Semua pemesanan sudah ditangani"}<span>{greet}, ini ringkasan website Anda hari ini</span></p>
           <h1>Selamat datang kembali,<br /><em>{name}</em></h1>
           <div className="dh-act">
@@ -104,7 +105,7 @@ export default async function Dashboard() {
           <div className="live-h"><span className="live-dot">LIVE</span><b>Pemesanan masuk</b><small>14 hari terakhir</small></div>
           <svg viewBox="0 0 320 110" preserveAspectRatio="none" className="live-chart" aria-label="Grafik pemesanan 14 hari terakhir">
             <defs>
-              <linearGradient id="lc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7c6cff" stopOpacity=".45" /><stop offset="1" stopColor="#7c6cff" stopOpacity="0" /></linearGradient>
+              <linearGradient id="lc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#e7b45a" stopOpacity=".45" /><stop offset="1" stopColor="#e7b45a" stopOpacity="0" /></linearGradient>
             </defs>
             {[0.25, 0.5, 0.75].map((y) => <line key={y} x1="0" x2="320" y1={110 * y} y2={110 * y} className="grid-l" />)}
             <path d={chart.area} fill="url(#lc)" className="live-area" />
@@ -136,9 +137,9 @@ export default async function Dashboard() {
           <p>{destAll} destinasi · {vil} desa · {pkgAll} paket · {totalB} pemesanan</p>
         </div>
         <div className="ring-grid">
-          <Ring value={destPub} total={destAll} color="#6d5dfc" label="Destinasi tampil" sub={`${destPub} dari ${destAll} dipublikasikan`} />
-          <Ring value={pkgPub} total={pkgAll} color="#22b8cf" label="Paket tampil" sub={`${pkgPub} dari ${pkgAll} dipublikasikan`} />
-          <Ring value={(statusCount.CONFIRMED ?? 0) + (statusCount.PAID ?? 0)} total={totalB} color="#2fbf71" label="Pemesanan terkonfirmasi" sub="dikonfirmasi + lunas dari semua pemesanan" />
+          <Ring value={destPub} total={destAll} color="#14707e" label="Destinasi tampil" sub={`${destPub} dari ${destAll} dipublikasikan`} />
+          <Ring value={pkgPub} total={pkgAll} color="#c8892b" label="Paket tampil" sub={`${pkgPub} dari ${pkgAll} dipublikasikan`} />
+          <Ring value={(statusCount.CONFIRMED ?? 0) + (statusCount.PAID ?? 0)} total={totalB} color="#2f7a55" label="Pemesanan terkonfirmasi" sub="dikonfirmasi + lunas dari semua pemesanan" />
           <div className="ring-card stack">
             <b>Status pemesanan</b>
             <div className="stackbar" aria-hidden="true">

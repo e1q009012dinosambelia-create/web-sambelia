@@ -59,8 +59,9 @@ export default function NatureSound({ lang, defaultKey, mode, urls }: Props) {
 
   const start = useCallback((k: SoundKey) => {
     const e = engine();
+    e.unlock(); // bila dipanggil dari ketukan, ini langsung membuka izin suara (penting untuk iPhone)
     e.setVolume(volRef.current ?? 0.5);
-    e.play(k);
+    void e.play(k);
     setCur(k); setOn(true); setInvite(false);
     savePref({ key: k, on: true, asked: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -97,24 +98,22 @@ export default function NatureSound({ lang, defaultKey, mode, urls }: Props) {
     const first = (e: Event) => {
       if (box.current?.contains(e.target as Node)) return; // klik di panel suara diurus sendiri
       if ((e.target as HTMLElement)?.closest?.("video, iframe, .vmodal")) return;
-      remove();
-      if (!wants) return;
-      if (eng.current?.playing) {
-        // suara sudah disiapkan tapi ditahan browser: aktifkan sekarang
-        eng.current.resume().then(() => { if (eng.current?.audible) flash("started", 4000); });
+      if (!wants) { remove(); return; }
+      const en = eng.current;
+      if (en?.playing) {
+        // suara sudah disiapkan tapi ditahan browser: buka izinnya SEKARANG (di dalam ketukan)
+        en.unlock();
+        setTimeout(() => { if (en.audible) { remove(); flash("started", 4000); } }, 350);
         return;
       }
+      remove();
       start(k);
       flash("started", 4500);
     };
-    const remove = () => {
-      window.removeEventListener("pointerdown", first);
-      window.removeEventListener("keydown", first);
-      window.removeEventListener("touchstart", first);
-    };
-    window.addEventListener("pointerdown", first);
-    window.addEventListener("keydown", first);
-    window.addEventListener("touchstart", first, { passive: true });
+    // iPhone memberi izin suara pada "touchend"/"click" (bukan saat jari baru menyentuh), jadi dengarkan keduanya
+    const EV = ["pointerup", "touchend", "click", "keydown"] as const;
+    const remove = () => EV.forEach((n) => window.removeEventListener(n, first, true));
+    EV.forEach((n) => window.addEventListener(n, first, true));
     return () => { if (tm) clearTimeout(tm); if (t2) clearTimeout(t2); remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
