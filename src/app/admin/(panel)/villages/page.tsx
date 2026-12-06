@@ -19,7 +19,7 @@ export default async function Villages() {
     <>
       <h1>Desa</h1>
       <p className="sub">Kelola data 11 desa dan potensi investasinya di halaman Investasi Desa.</p>
-      <ResourceEditor resource="villages" noun="desa" subtitleKey="tagline" quickAdd={{ label: "+ Potensi", field: "potentials" }} fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
+      <ResourceEditor resource="villages" noun="desa" subtitleKey="tagline" summaryKey="tagline" quickAdd={{ label: "+ Potensi", field: "potentials" }} fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
     </>
   );
 }

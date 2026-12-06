@@ -32,7 +32,7 @@ export default async function Destinations() {
     <>
       <h1>Destinasi</h1>
       <p className="sub">Kelola destinasi wisata. Setiap destinasi otomatis punya halaman detail sendiri.</p>
-      <ResourceEditor resource="destinations" noun="destinasi" subtitleKey="category" fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
+      <ResourceEditor resource="destinations" noun="destinasi" subtitleKey="category" groupKey="category" summaryKey="summary" fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
     </>
   );
 }

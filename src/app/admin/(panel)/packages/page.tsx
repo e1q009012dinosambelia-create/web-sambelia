@@ -29,7 +29,7 @@ export default async function Packages() {
     <>
       <h1>Paket tour</h1>
       <p className="sub">Kelola paket, harga, dan itinerari yang tampil di halaman Paket Tour.</p>
-      <ResourceEditor resource="packages" noun="paket" subtitleKey="duration" fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
+      <ResourceEditor resource="packages" noun="paket" subtitleKey="duration" groupKey="scope" summaryKey="duration" fields={FIELDS} items={JSON.parse(JSON.stringify(items))} />
     </>
   );
 }

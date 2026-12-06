@@ -5,6 +5,7 @@ import RichEditor from "@/components/RichEditor";
 import MediaUpload from "@/components/MediaUpload";
 import MediaPreview from "@/components/MediaPreview";
 import PotentialsEditor, { newPotId, type PotItem } from "@/components/PotentialsEditor";
+import { categoryPhoto } from "@/lib/site";
 
 export type Field = {
   key: string;
@@ -17,7 +18,23 @@ export type Field = {
 };
 
 // quickAdd: tombol pintas di daftar, misalnya "+ Potensi" yang membuka editor dan menambah potensi kosong
-type Props = { resource: string; items: any[]; fields: Field[]; noun: string; subtitleKey?: string; quickAdd?: { label: string; field: string } };
+type Props = {
+  resource: string; items: any[]; fields: Field[]; noun: string; subtitleKey?: string; quickAdd?: { label: string; field: string };
+  /** kelompokkan daftar seperti di website (misalnya per kategori destinasi) */
+  groupKey?: string;
+  /** teks ringkas di kartu */
+  summaryKey?: string;
+};
+
+// Foto sampul kartu: foto pertama, atau foto potensi desa, atau foto bawaan sesuai kategori
+const coverOf = (it: any, group?: string) => {
+  const ok = (u: unknown) => typeof u === "string" && /^(https?:\/\/|\/img\/)/.test(u);
+  const own = Array.isArray(it?.photos) ? it.photos.find(ok) : undefined;
+  if (own) return own as string;
+  const pot = Array.isArray(it?.potentials) ? it.potentials.flatMap((p: any) => (Array.isArray(p?.photos) ? p.photos : [])).find(ok) : undefined;
+  if (pot) return pot as string;
+  return categoryPhoto(String(group ?? it?.name ?? ""));
+};
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -70,7 +87,8 @@ function fromForm(f: Record<string, any>, fields: Field[], base: any) {
   return out;
 }
 
-export default function ResourceEditor({ resource, items, fields, noun, subtitleKey, quickAdd }: Props) {
+export default function ResourceEditor({ resource, items, fields, noun, subtitleKey, quickAdd, groupKey, summaryKey }: Props) {
+  const [group, setGroup] = useState("");
   const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null); // {} = baru
   const [form, setForm] = useState<Record<string, any>>({});
@@ -165,40 +183,74 @@ export default function ResourceEditor({ resource, items, fields, noun, subtitle
       </form>
     );
 
+  // kelompok (sama dengan tombol filter di halaman website)
+  const gField = groupKey ? fields.find((x) => x.key === groupKey) : undefined;
+  const gLabel = (v: string) => gField?.options?.find(([k]) => k === v)?.[1] ?? v;
+  const groups = groupKey ? Array.from(new Set<string>([...(gField?.options?.map(([k]) => k) ?? []), ...items.map((it) => String(it[groupKey] ?? ""))])).filter(Boolean) : [];
+  const count = (g: string) => items.filter((it) => String(it[groupKey!] ?? "") === g).length;
+  const shown = group && groupKey ? items.filter((it) => String(it[groupKey] ?? "") === group) : items;
+
   return (
     <>
       <div className="toolbar">
         <span style={{ color: "var(--mut)" }}>{items.length} {noun}</span>
-        <button className="btn" onClick={() => open({})}>+ Tambah {noun}</button>
+        <button className="btn" onClick={() => open(group && groupKey ? { [groupKey]: group } : {})}>
+          + Tambah {noun}{group ? ` di ${gLabel(group)}` : ""}
+        </button>
       </div>
-      {items.length === 0 ? <div className="empty">Belum ada data.</div> : (
-        <div className="scroll">
-          <table className="tbl">
-            <thead><tr><th>Nama</th><th style={{ width: 140 }}>Tampil</th></tr></thead>
-            <tbody>
-              {items.map((it) => (
-                <tr key={it.id}>
-                  <td>
-                    {it.name}<small>{subtitleKey ? String(it[subtitleKey] ?? "") : it.slug}</small>
-                    <div className="row-actions" style={{ marginTop: 8 }}>
-                      <button className="btn alt sm" onClick={() => open(it)}>Ubah</button>
-                      {quickAdd && (
-                        <button className="btn sm" onClick={() => {
-                          open(it);
-                          setForm((p: Record<string, any>) => ({
-                            ...p,
-                            [quickAdd.field]: [...(p[quickAdd.field] || []), { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [], judulEn: "", deskripsiEn: "", sektorEn: "" }],
-                          }));
-                        }}>{quickAdd.label}</button>
-                      )}
-                      <button className="btn danger sm" onClick={() => remove(it)}>Hapus</button>
-                    </div>
-                  </td>
-                  <td>{it.published ? "Ya" : "Disembunyikan"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+
+      {groupKey && (
+        <div className="chips ad-chips" role="tablist" aria-label={`Kelompok ${noun}`}>
+          <button type="button" role="tab" aria-selected={!group} className={"chip" + (!group ? " on" : "")} onClick={() => setGroup("")}>
+            Semua <b>{items.length}</b>
+          </button>
+          {groups.map((g) => (
+            <button key={g} type="button" role="tab" aria-selected={group === g} className={"chip" + (group === g ? " on" : "")} onClick={() => setGroup(g)}>
+              {gLabel(g)} <b>{count(g)}</b>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {shown.length === 0 ? (
+        <div className="empty">
+          Belum ada {noun}{group ? ` di kategori ${gLabel(group)}` : ""}.{" "}
+          <button className="btn sm" onClick={() => open(group && groupKey ? { [groupKey]: group } : {})}>+ Tambah sekarang</button>
+        </div>
+      ) : (
+        <div className="ad-grid">
+          {shown.map((it) => {
+            const g = groupKey ? String(it[groupKey] ?? "") : "";
+            return (
+              <article key={it.id} className={"ad-card" + (it.published === false ? " hidden" : "")}>
+                <button type="button" className="ad-art" onClick={() => open(it)} aria-label={`Ubah ${it.name}`}
+                  style={{ backgroundImage: `url("${coverOf(it, g || it[subtitleKey ?? ""])}")` }}>
+                  {g && <span className="chip-on">{gLabel(g)}</span>}
+                  {it.published === false && <span className="ad-off">Disembunyikan</span>}
+                </button>
+                <div className="ad-bd">
+                  <h3>{it.name}</h3>
+                  <p>{String((summaryKey && it[summaryKey]) || (subtitleKey && !groupKey ? it[subtitleKey] : "") || it.slug || "")}</p>
+                  <div className="row-actions">
+                    <button className="btn alt sm" onClick={() => open(it)}>Ubah</button>
+                    {quickAdd && (
+                      <button className="btn sm" onClick={() => {
+                        open(it);
+                        setForm((p: Record<string, any>) => ({
+                          ...p,
+                          [quickAdd.field]: [...(p[quickAdd.field] || []), { _id: newPotId(), judul: "", deskripsi: "", sektor: "Pariwisata", photos: [], judulEn: "", deskripsiEn: "", sektorEn: "" }],
+                        }));
+                      }}>{quickAdd.label}</button>
+                    )}
+                    {it.slug && (resource === "destinations" || resource === "packages") && (
+                      <a className="btn alt sm" href={resource === "destinations" ? `/destinasi/${it.slug}` : "/paket"} target="_blank" rel="noopener">Lihat ↗</a>
+                    )}
+                    <button className="btn danger sm" onClick={() => remove(it)}>Hapus</button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </>
