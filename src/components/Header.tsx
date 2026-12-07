@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import CardDeck, { type DeckItem } from "@/components/CardDeck";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -123,6 +124,19 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
     router.refresh();
   };
 
+  const SUBM: Record<string, [string, string]> = {
+    "/": ["Halaman utama Sambelia", "Sambelia at a glance"],
+    "/destinasi": ["Pantai, gili, savana & budaya", "Beaches, islets, savanna & culture"],
+    "/paket": ["Perjalanan bersama pemandu lokal", "Journeys with local guides"],
+    "/investasi": ["Potensi desa-desa Sambelia", "Village opportunities"],
+  };
+  const deck: DeckItem[] = [...MAIN, ...ABOUT].map(([href, label]) => ({
+    href, label,
+    sub: (SUBM[href] ?? SUB[href])?.[lang === "en" ? 1 : 0],
+    img: PIC[href]?.[0] ?? PIC["/"][0], pos: PIC[href]?.[1],
+    current: !href.includes("#") && isActive(href),
+  }));
+
   const LangSwitch = (
     <div className="lang-switch" role="group" aria-label={t.lang}>
       {(["id", "en"] as Lang[]).map((l) => (
@@ -145,47 +159,20 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
             {showName && <span className="logo-tag">{t.tagline}</span>}
           </Link>
 
-          <div className="links">
-            {MAIN.slice(0, 2).map(([href, label]) => (
-              <Link key={href} href={href} className="nv" aria-current={isActive(href) ? "page" : undefined}><Pic k={href} /><span>{label}</span></Link>
-            ))}
-            {exp.length > 0 && (
-              <div className="dd" ref={xpRef} {...hover(setXp)}>
-                <button type="button" className={"dd-btn" + (xpActive ? " on" : "")} aria-expanded={xp} aria-haspopup="true" onClick={tap(setXp)}>
-                  {t.experiences} <Chev />
-                </button>
-                {xp && (
-                  <div className="dd-menu" role="menu">
-                    <Link href="/#pengalaman" role="menuitem" className="dd-all" onClick={() => setXp(false)}>{t.allExperiences}</Link>
-                    {exp.map(([label, href]) => (
-                      <Link key={label} href={href} role="menuitem" onClick={() => setXp(false)}
-                        aria-current={here === href ? "page" : undefined}>{label}</Link>
-                    ))}
-                  </div>
+          {/* Menu kartu bertumpuk: klik → kartu berdiri → pilih kartu → kartu melayang & halaman terbuka */}
+          <CardDeck items={deck} label={t.menu} currentLabel={deck.find((d) => d.current)?.label}
+            title={lang === "en" ? "Where to next?" : "Mau ke mana hari ini?"} closeLabel={t.close}
+            footer={
+              <>
+                {LangSwitch}
+                {mode === "auto" && (
+                  <button className="icon theme-btn" onClick={toggleTheme} aria-label={t.theme} title={t.theme}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" /></svg>
+                  </button>
                 )}
-              </div>
-            )}
-            {MAIN.slice(2).map(([href, label]) => (
-              <Link key={href} href={href} className="nv" aria-current={isActive(href) ? "page" : undefined}><Pic k={href} /><span>{label}</span></Link>
-            ))}
-            <div className="dd" ref={aboutRef} {...hover(setAbout)}>
-              <button type="button" className={"dd-btn nv" + (aboutActive ? " on" : "")} aria-expanded={about}
-                aria-haspopup="true" onClick={tap(setAbout)}>
-                <Pic k="about" /><span>{t.about}</span> <Chev />
-              </button>
-              {about && (
-                <div className="dd-cards" role="menu">
-                  {ABOUT.map(([href, label]) => (
-                    <Link key={href} href={href} role="menuitem" className="nc" onClick={() => setAbout(false)}
-                      aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>
-                      <Pic k={href} cls="nc-pic" />
-                      <span className="nc-t"><b>{label}</b><small>{SUB[href]?.[lang === "en" ? 1 : 0]}</small></span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+                <Link className="btn" href="/paket">{t.book} ↗</Link>
+              </>
+            } />
 
           <div className="nav-tools">
             <div className="dd lang-dd" ref={langRef}>
@@ -206,38 +193,10 @@ export default function Header({ exp = [], siteName, logo = "", logoSize = "40",
               </button>
             )}
             <Link className="btn cta" href="/paket">{t.book} <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
-            <button className="icon menu-btn" onClick={() => setOpen(!open)} aria-expanded={open}
-              aria-controls="mobile-menu" aria-label={open ? t.close : t.menu}>
-              {open ? "✕" : "☰"}
-            </button>
           </div>
         </nav>
       </div>
 
-      {open && (
-        <div className="mobile-menu" id="mobile-menu">
-          <div className="wrap">
-            <div className="mm-grid">
-              {[...MAIN, ...ABOUT].map(([href, label], i) => (
-                <Link key={href + label} href={href} className="mm-card" onClick={() => setOpen(false)} style={{ animationDelay: `${i * 40}ms` }}
-                  aria-current={isActive(href) && !href.includes("#") ? "page" : undefined}>
-                  <Pic k={href} cls="mm-pic" />
-                  <span>{label}</span>
-                </Link>
-              ))}
-            </div>
-            <div className="mobile-tools">
-              {LangSwitch}
-              {mode === "auto" && (
-                <button className="icon theme-btn" onClick={toggleTheme} aria-label={t.theme} title={t.theme}>
-                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" /></svg>
-                </button>
-              )}
-            </div>
-            <Link className="btn cta-full" href="/paket">{t.book}</Link>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import AdminNav from "@/components/AdminNav";
 import AdminTop from "@/components/AdminTop";
 import { db } from "@/lib/db";
 import { verify } from "@/lib/auth";
@@ -21,7 +20,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       {/* huruf yang sama dengan website: Cormorant Garamond (judul) & Figtree (teks) */}
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400;500;600;700&display=swap" />
       <div className="adm-glow" aria-hidden="true" />
-      <AdminNav alerts={newBookings} />
       <div className="main">
         <AdminTop email={admin?.email ?? "admin"} newBookings={newBookings} newInquiries={newInquiries} />
         {children}
